@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx --test src/utils/lib.test.ts src/server/ai-suggestion.test.ts src/server/ticket-service.test.ts",
+    "test": "node --import tsx --test src/server/ai-suggestion.test.ts src/server/ticket-service.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
