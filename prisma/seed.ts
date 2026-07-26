@@ -6,12 +6,12 @@ import {
   PrismaClient,
   TicketCategory,
   TicketStatus,
-} from "../src/generated/prisma/client";
-import actionHistoryData from "../src/data/action-history.json";
-import customerData from "../src/data/customers.json";
-import orderData from "../src/data/orders.json";
-import policyReferenceData from "../src/data/policy-references.json";
-import ticketData from "../src/data/tickets.json";
+} from "@prisma/client";
+import actionHistoryData from "@/data/action-history.json";
+import customerData from "@/data/customers.json";
+import orderData from "@/data/orders.json";
+import policyReferenceData from "@/data/policy-references.json";
+import ticketData from "@/data/tickets.json";
 
 const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 
@@ -61,7 +61,7 @@ const toDate = (value: string | null) => (value ? new Date(`${value}T00:00:00.00
 const parseEnum = <T extends Record<string, string>>(
   values: T,
   value: string,
-  field: string
+  field: string,
 ): T[keyof T] => {
   if (!(value in values)) {
     throw new Error(`${field} 값이 올바르지 않습니다: ${value}`);
@@ -154,7 +154,7 @@ async function seed() {
 seed()
   .then(() => {
     console.info(
-      `Seeded ${customerData.length} customers, ${orderData.length} orders, ${ticketData.length} tickets, ${actionHistoryData.length} histories.`
+      `Seeded ${customerData.length} customers, ${orderData.length} orders, ${ticketData.length} tickets, ${actionHistoryData.length} histories.`,
     );
   })
   .finally(async () => {

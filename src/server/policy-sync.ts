@@ -1,6 +1,6 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
-import type { PrismaClient } from "@/generated/prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import type { PolicySearchItem } from "@/utils/types";
 
 type ParsedPolicy = {
@@ -21,8 +21,10 @@ const parsePolicyMarkdown = (source: string, sourcePath: string): ParsedPolicy =
   const fields = Object.fromEntries(
     match[1].split("\n").flatMap((line) => {
       const separator = line.indexOf(":");
-      return separator === -1 ? [] : [[line.slice(0, separator).trim(), line.slice(separator + 1).trim()]];
-    })
+      return separator === -1
+        ? []
+        : [[line.slice(0, separator).trim(), line.slice(separator + 1).trim()]];
+    }),
   );
   if (!fields.policyId || !fields.title || !fields.category) {
     throw new Error(`${sourcePath}: policyId, title, category가 필요합니다.`);
@@ -46,30 +48,60 @@ const parsePolicyMarkdown = (source: string, sourcePath: string): ParsedPolicy =
 
 export async function syncPolicies(prisma: PrismaClient) {
   const index = JSON.parse(await readFile(policyIndexUrl, "utf8")) as PolicySearchItem[];
-  const indexByPolicySection = new Map(index.map((item) => [`${item.policyId}:${item.section}`, item]));
+  const indexByPolicySection = new Map(
+    index.map((item) => [`${item.policyId}:${item.section}`, item]),
+  );
   const files = (await readdir(policyDirectory)).filter((file) => file.endsWith(".md"));
   const parsedPolicies = await Promise.all(
-    files.map(async (file) => parsePolicyMarkdown(await readFile(new URL(file, policyDirectory), "utf8"), path.posix.join("src/data/policies", file)))
+    files.map(async (file) =>
+      parsePolicyMarkdown(
+        await readFile(new URL(file, policyDirectory), "utf8"),
+        path.posix.join("src/data/policies", file),
+      ),
+    ),
   );
 
   for (const policy of parsedPolicies) {
     await prisma.policy.upsert({
       where: { policyId: policy.policyId },
       update: { title: policy.title, category: policy.category, sourcePath: policy.sourcePath },
-      create: { policyId: policy.policyId, title: policy.title, category: policy.category, sourcePath: policy.sourcePath },
+      create: {
+        policyId: policy.policyId,
+        title: policy.title,
+        category: policy.category,
+        sourcePath: policy.sourcePath,
+      },
     });
     const sectionIds = new Set<string>();
     for (const section of policy.sections) {
       const metadata = indexByPolicySection.get(`${policy.policyId}:${section.section}`);
-      if (!metadata) throw new Error(`${policy.sourcePath}: ${section.section}의 검색 메타데이터가 없습니다.`);
+      if (!metadata)
+        throw new Error(`${policy.sourcePath}: ${section.section}의 검색 메타데이터가 없습니다.`);
       sectionIds.add(metadata.sectionId);
       await prisma.policySection.upsert({
         where: { sectionId: metadata.sectionId },
-        update: { section: section.section, content: section.content, keywords: metadata.keywords, ticketCategories: metadata.ticketCategories, orderStatuses: metadata.orderStatuses, policyId: policy.policyId },
-        create: { sectionId: metadata.sectionId, section: section.section, content: section.content, keywords: metadata.keywords, ticketCategories: metadata.ticketCategories, orderStatuses: metadata.orderStatuses, policyId: policy.policyId },
+        update: {
+          section: section.section,
+          content: section.content,
+          keywords: metadata.keywords,
+          ticketCategories: metadata.ticketCategories,
+          orderStatuses: metadata.orderStatuses,
+          policyId: policy.policyId,
+        },
+        create: {
+          sectionId: metadata.sectionId,
+          section: section.section,
+          content: section.content,
+          keywords: metadata.keywords,
+          ticketCategories: metadata.ticketCategories,
+          orderStatuses: metadata.orderStatuses,
+          policyId: policy.policyId,
+        },
       });
     }
-    await prisma.policySection.deleteMany({ where: { policyId: policy.policyId, sectionId: { notIn: [...sectionIds] } } });
+    await prisma.policySection.deleteMany({
+      where: { policyId: policy.policyId, sectionId: { notIn: [...sectionIds] } },
+    });
   }
   return { policyCount: parsedPolicies.length, sectionCount: index.length };
 }

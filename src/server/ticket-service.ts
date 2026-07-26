@@ -5,7 +5,7 @@ import {
   type Customer as CustomerRecord,
   type Order as OrderRecord,
   type Ticket as TicketRow,
-} from "@/generated/prisma/client";
+} from "@prisma/client";
 import { aiActionLabel } from "@/utils/constants";
 import { aiScoreSchema, policyRefSchema } from "@/utils/schemas";
 import type {
@@ -118,16 +118,16 @@ const toDetail = (record: TicketRecord): TicketDetailData => ({
 
 export const canManageTicket = (
   agent: Pick<CurrentAgent, "agentId" | "role">,
-  assigneeId: string
+  assigneeId: string,
 ) => agent.role === "ADMIN" || agent.agentId === assigneeId;
 
 export const getAiDecision = (finalResponse: string, suggestedResponse: string) =>
-  finalResponse === suggestedResponse ? "ADOPTED" as const : "EDITED" as const;
+  finalResponse === suggestedResponse ? ("ADOPTED" as const) : ("EDITED" as const);
 
 const assertTicketAccess: (
   ticket: TicketAccessRecord | null,
   agent: CurrentAgent,
-  action: "read" | "edit"
+  action: "read" | "edit",
 ) => asserts ticket is TicketAccessRecord = (ticket, agent, action) => {
   if (!ticket) {
     throw new ServerError("티켓을 찾을 수 없습니다.", 404, "TICKET_NOT_FOUND");
@@ -136,11 +136,9 @@ const assertTicketAccess: (
   if (!canManageTicket(agent, ticket.assigneeId)) {
     const status = action === "read" ? 404 : 403;
     throw new ServerError(
-      action === "read"
-        ? "티켓을 찾을 수 없습니다."
-        : "현재 담당자만 티켓을 처리할 수 있습니다.",
+      action === "read" ? "티켓을 찾을 수 없습니다." : "현재 담당자만 티켓을 처리할 수 있습니다.",
       status,
-      action === "read" ? "TICKET_NOT_FOUND" : "TICKET_FORBIDDEN"
+      action === "read" ? "TICKET_NOT_FOUND" : "TICKET_FORBIDDEN",
     );
   }
 };
@@ -154,16 +152,12 @@ const assertNotResolved = (ticket: TicketAccessRecord) => {
 const assertApprovable = (ticket: TicketAccessRecord) => {
   assertNotResolved(ticket);
   if (ticket.status === "ESCALATED") {
-    throw new ServerError(
-      "이관된 티켓은 바로 승인할 수 없습니다.",
-      409,
-      "TICKET_ESCALATED"
-    );
+    throw new ServerError("이관된 티켓은 바로 승인할 수 없습니다.", 409, "TICKET_ESCALATED");
   }
 };
 
 const historySuggestion = (
-  suggestion: SaveDraftInput["suggestion"] | TransferTicketInput["suggestion"]
+  suggestion: SaveDraftInput["suggestion"] | TransferTicketInput["suggestion"],
 ) => ({
   suggestedAction: suggestion?.recommendedAction ?? "MANUAL_REVIEW",
   aiConfidenceScore: suggestion?.confidenceScore,
@@ -182,10 +176,7 @@ export async function listTickets(agent: CurrentAgent): Promise<TicketListData> 
   });
 
   const customers = new Map(
-    records.map((record) => [
-      record.customer.customerId,
-      toCustomer(record.customer),
-    ])
+    records.map((record) => [record.customer.customerId, toCustomer(record.customer)]),
   );
 
   return {
@@ -196,7 +187,7 @@ export async function listTickets(agent: CurrentAgent): Promise<TicketListData> 
 
 export async function getTicketDetail(
   ticketId: string,
-  agent: CurrentAgent
+  agent: CurrentAgent,
 ): Promise<TicketDetailData> {
   const record = await prisma.ticket.findUnique({
     where: { ticketId },
@@ -224,7 +215,7 @@ export async function listAgents(): Promise<Agent[]> {
 export async function saveTicketDraft(
   ticketId: string,
   agent: CurrentAgent,
-  input: SaveDraftInput
+  input: SaveDraftInput,
 ): Promise<MutationResult> {
   await prisma.$transaction(async (tx) => {
     const ticket = await tx.ticket.findUnique({
@@ -271,69 +262,69 @@ export async function saveTicketDraft(
 export async function approveTicket(
   ticketId: string,
   agent: CurrentAgent,
-  input: ApproveTicketInput
+  input: ApproveTicketInput,
 ): Promise<MutationResult> {
-  await prisma.$transaction(async (tx) => {
-    const ticket = await tx.ticket.findUnique({
-      where: { ticketId },
-      select: {
-        assigneeId: true,
-        status: true,
-        version: true,
-      },
-    });
-
-    assertTicketAccess(ticket, agent, "edit");
-    assertApprovable(ticket);
-
-    const updated = await tx.ticket.updateMany({
-      where: {
-        ticketId,
-        version: ticket.version,
-        status: {
-          in: ["OPEN", "IN_REVIEW"],
+  await prisma.$transaction(
+    async (tx) => {
+      const ticket = await tx.ticket.findUnique({
+        where: { ticketId },
+        select: {
+          assigneeId: true,
+          status: true,
+          version: true,
         },
-      },
-      data: {
-        status: "RESOLVED",
-        version: {
-          increment: 1,
+      });
+
+      assertTicketAccess(ticket, agent, "edit");
+      assertApprovable(ticket);
+
+      const updated = await tx.ticket.updateMany({
+        where: {
+          ticketId,
+          version: ticket.version,
+          status: {
+            in: ["OPEN", "IN_REVIEW"],
+          },
         },
-      },
-    });
+        data: {
+          status: "RESOLVED",
+          version: {
+            increment: 1,
+          },
+        },
+      });
 
-    if (updated.count !== 1) {
-      throw new ServerError(
-        "다른 작업자가 티켓을 먼저 변경했습니다. 최신 상태를 다시 확인해 주세요.",
-        409,
-        "TICKET_CONFLICT"
-      );
-    }
+      if (updated.count !== 1) {
+        throw new ServerError(
+          "다른 작업자가 티켓을 먼저 변경했습니다. 최신 상태를 다시 확인해 주세요.",
+          409,
+          "TICKET_CONFLICT",
+        );
+      }
 
-    await tx.ticketDraft.deleteMany({
-      where: { ticketId },
-    });
+      await tx.ticketDraft.deleteMany({
+        where: { ticketId },
+      });
 
-    await tx.actionHistory.create({
-      data: {
-        ticketId,
-        suggestedAction: input.suggestion.recommendedAction,
-        finalAction: "APPROVED_RESPONSE",
-        actionLabel: aiActionLabel[input.suggestion.recommendedAction],
-        eventType: "RESPONSE_APPROVED",
-        aiDecision: getAiDecision(
-          input.finalResponse,
-          input.suggestion.replyDraft
-        ),
-        agentId: agent.agentId,
-        finalResponse: input.finalResponse,
-        aiConfidenceScore: input.suggestion.confidenceScore,
-        policyReferences: input.suggestion.policyReferences,
-      },
-    });
-  }, {
-    isolationLevel: "Serializable",
-  });
+      await tx.actionHistory.create({
+        data: {
+          ticketId,
+          suggestedAction: input.suggestion.recommendedAction,
+          finalAction: "APPROVED_RESPONSE",
+          actionLabel: aiActionLabel[input.suggestion.recommendedAction],
+          eventType: "RESPONSE_APPROVED",
+          aiDecision: getAiDecision(input.finalResponse, input.suggestion.replyDraft),
+          agentId: agent.agentId,
+          finalResponse: input.finalResponse,
+          aiConfidenceScore: input.suggestion.confidenceScore,
+          policyReferences: input.suggestion.policyReferences,
+        },
+      });
+    },
+    {
+      isolationLevel: "Serializable",
+    },
+  );
 
   return { message: "답변이 승인되었습니다." };
 }
@@ -341,94 +332,97 @@ export async function approveTicket(
 export async function transferTicket(
   ticketId: string,
   agent: CurrentAgent,
-  input: TransferTicketInput
+  input: TransferTicketInput,
 ): Promise<MutationResult> {
-  await prisma.$transaction(async (tx) => {
-    const ticket = await tx.ticket.findUnique({
-      where: { ticketId },
-      select: {
-        assigneeId: true,
-        status: true,
-        version: true,
-      },
-    });
-
-    assertTicketAccess(ticket, agent, "edit");
-    assertNotResolved(ticket);
-
-    if (input.toAgentId === ticket.assigneeId) {
-      throw new ServerError("현재 담당자에게 다시 이관할 수 없습니다.", 400, "SAME_AGENT");
-    }
-
-    const target = await tx.agent.findUnique({
-      where: {
-        agentId: input.toAgentId,
-        isActive: true,
-      },
-      select: {
-        agentId: true,
-        name: true,
-      },
-    });
-
-    if (!target) {
-      throw new ServerError("이관할 상담사를 찾을 수 없습니다.", 400, "AGENT_NOT_FOUND");
-    }
-
-    const updated = await tx.ticket.updateMany({
-      where: {
-        ticketId,
-        version: ticket.version,
-        assigneeId: ticket.assigneeId,
-      },
-      data: {
-        assigneeId: target.agentId,
-        status: "ESCALATED",
-        version: {
-          increment: 1,
-        },
-      },
-    });
-
-    if (updated.count !== 1) {
-      throw new ServerError(
-        "다른 작업자가 티켓을 먼저 변경했습니다. 최신 상태를 다시 확인해 주세요.",
-        409,
-        "TICKET_CONFLICT"
-      );
-    }
-
-    if (input.draft) {
-      await tx.ticketDraft.upsert({
+  await prisma.$transaction(
+    async (tx) => {
+      const ticket = await tx.ticket.findUnique({
         where: { ticketId },
-        update: {
-          content: input.draft,
-          savedById: agent.agentId,
-        },
-        create: {
-          ticketId,
-          content: input.draft,
-          savedById: agent.agentId,
+        select: {
+          assigneeId: true,
+          status: true,
+          version: true,
         },
       });
-    }
 
-    await tx.actionHistory.create({
-      data: {
-        ticketId,
-        ...historySuggestion(input.suggestion),
-        finalAction: "ESCALATE",
-        actionLabel: `${agent.name} → ${target.name} 담당자 이관`,
-        eventType: "ESCALATED",
-        agentId: agent.agentId,
-        fromAgentId: ticket.assigneeId,
-        toAgentId: target.agentId,
-        note: input.note || undefined,
-      },
-    });
-  }, {
-    isolationLevel: "Serializable",
-  });
+      assertTicketAccess(ticket, agent, "edit");
+      assertNotResolved(ticket);
+
+      if (input.toAgentId === ticket.assigneeId) {
+        throw new ServerError("현재 담당자에게 다시 이관할 수 없습니다.", 400, "SAME_AGENT");
+      }
+
+      const target = await tx.agent.findUnique({
+        where: {
+          agentId: input.toAgentId,
+          isActive: true,
+        },
+        select: {
+          agentId: true,
+          name: true,
+        },
+      });
+
+      if (!target) {
+        throw new ServerError("이관할 상담사를 찾을 수 없습니다.", 400, "AGENT_NOT_FOUND");
+      }
+
+      const updated = await tx.ticket.updateMany({
+        where: {
+          ticketId,
+          version: ticket.version,
+          assigneeId: ticket.assigneeId,
+        },
+        data: {
+          assigneeId: target.agentId,
+          status: "ESCALATED",
+          version: {
+            increment: 1,
+          },
+        },
+      });
+
+      if (updated.count !== 1) {
+        throw new ServerError(
+          "다른 작업자가 티켓을 먼저 변경했습니다. 최신 상태를 다시 확인해 주세요.",
+          409,
+          "TICKET_CONFLICT",
+        );
+      }
+
+      if (input.draft) {
+        await tx.ticketDraft.upsert({
+          where: { ticketId },
+          update: {
+            content: input.draft,
+            savedById: agent.agentId,
+          },
+          create: {
+            ticketId,
+            content: input.draft,
+            savedById: agent.agentId,
+          },
+        });
+      }
+
+      await tx.actionHistory.create({
+        data: {
+          ticketId,
+          ...historySuggestion(input.suggestion),
+          finalAction: "ESCALATE",
+          actionLabel: `${agent.name} → ${target.name} 담당자 이관`,
+          eventType: "ESCALATED",
+          agentId: agent.agentId,
+          fromAgentId: ticket.assigneeId,
+          toAgentId: target.agentId,
+          note: input.note || undefined,
+        },
+      });
+    },
+    {
+      isolationLevel: "Serializable",
+    },
+  );
 
   return {
     message: input.draft

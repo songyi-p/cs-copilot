@@ -19,11 +19,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     Credentials({
       id: "demo",
       name: "CS Copilot 데모",
-      credentials: { agentId: {} },
+      credentials: {
+        agentId: {
+          label: "Agent ID",
+          type: "text",
+          defaultValue: "agent-yoon",
+        },
+      },
       authorize: async (credentials) => {
         requireDatabaseConfig();
-        const agentId = typeof credentials?.agentId === "string" ? credentials.agentId : "";
-        if (!agentId) return null;
+
+        const rawAgentId = credentials?.agentId;
+        const agentId =
+          typeof rawAgentId === "string" && rawAgentId.trim() !== "" ? rawAgentId : "agent-yoon";
+
         const agent = await prisma.agent.findUnique({
           where: {
             agentId,
@@ -49,11 +58,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   callbacks: {
     jwt({ token, user }) {
-      if (
-        user &&
-        typeof user.agentId === "string" &&
-        isAgentRole(user.role)
-      ) {
+      if (user && typeof user.agentId === "string" && isAgentRole(user.role)) {
         token.agentId = user.agentId;
         token.role = user.role;
       }

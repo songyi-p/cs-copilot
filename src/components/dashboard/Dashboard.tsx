@@ -24,14 +24,14 @@ function WorkspaceState({
     mode === "loading"
       ? "문의 데이터를 불러오는 중입니다"
       : mode === "empty"
-        ? "현재 배정된 문의가 없습니다"
-        : "문의 데이터를 불러오지 못했습니다";
+      ? "현재 배정된 문의가 없습니다"
+      : "문의 데이터를 불러오지 못했습니다";
   const description =
     mode === "loading"
       ? "고객, 주문과 처리 이력을 안전하게 가져오고 있습니다."
       : mode === "empty"
-        ? "새 문의가 배정되면 이 화면에서 바로 확인할 수 있습니다."
-        : error;
+      ? "새 문의가 배정되면 이 화면에서 바로 확인할 수 있습니다."
+      : error;
 
   return (
     <section className="grid h-[calc(100dvh-64px)] place-items-center px-5">
@@ -63,11 +63,7 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
           error={desk.workspaceError}
           onRetry={desk.retryWorkspace}
         />
-        <Toast
-          message={desk.notice}
-          tone={desk.noticeTone}
-          onClose={desk.closeNotice}
-        />
+        <Toast message={desk.notice} tone={desk.noticeTone} onClose={desk.closeNotice} />
       </main>
     );
   }
@@ -130,15 +126,9 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
         canSaveDraft={Boolean(desk.draft.trim() || desk.suggestion?.replyDraft)}
         canApprove={Boolean(desk.suggestion)}
         isPending={desk.isMutating}
-        transferTargets={desk.agents.filter(
-          (item: Agent) => item.agentId !== ticket.assigneeId
-        )}
+        transferTargets={desk.agents.filter((item: Agent) => item.agentId !== ticket.assigneeId)}
       />
-      <Toast
-        message={desk.notice}
-        tone={desk.noticeTone}
-        onClose={desk.closeNotice}
-      />
+      <Toast message={desk.notice} tone={desk.noticeTone} onClose={desk.closeNotice} />
     </main>
   );
 }
