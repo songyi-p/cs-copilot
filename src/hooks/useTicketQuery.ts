@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { getAgents, getTicketDetail, getTickets } from "@/utils/req";
 import type { ActionHistory, Agent, Ticket, TicketDetailData, TicketListData } from "@/utils/types";
 
@@ -27,9 +27,12 @@ export function useTicketQuery(currentAgent: Agent) {
     queryKey: ["ticket", selectedId],
     queryFn: ({ signal }) => getTicketDetail(selectedId, signal),
     enabled: Boolean(selectedId),
+    placeholderData: keepPreviousData,
   });
 
-  const detail = detailQuery.data?.ticket.ticketId === selectedId ? detailQuery.data : undefined;
+  const isSwitchingTicket =
+    detailQuery.isFetching && detailQuery.data?.ticket.ticketId !== selectedId;
+  const detail = detailQuery.data;
   const ticket = detail?.ticket;
   const ticketHistory: ActionHistory[] = detail?.histories ?? [];
   const workspaceError = ticketsQuery.error ?? agentsQuery.error ?? detailQuery.error;
@@ -56,7 +59,7 @@ export function useTicketQuery(currentAgent: Agent) {
     ticketHistory,
     savedReply: ticketHistory.find((item) => item.finalResponse)?.finalResponse ?? "",
     canEdit: Boolean(
-      ticket && (currentAgent.role === "ADMIN" || ticket.assigneeId === currentAgent.agentId)
+      ticket && (currentAgent.role === "ADMIN" || ticket.assigneeId === currentAgent.agentId),
     ),
     aiDisabled: !ticket || ticket.status === "RESOLVED" || ticket.status === "ESCALATED",
     workspaceStatus,
@@ -64,6 +67,8 @@ export function useTicketQuery(currentAgent: Agent) {
       workspaceError instanceof Error
         ? workspaceError.message
         : "문의 데이터를 불러오지 못했습니다.",
+    selectedId,
+    isSwitchingTicket,
     selectTicket: (next: Ticket) => setActiveId(next.ticketId),
     retryWorkspace: () =>
       void Promise.all([ticketsQuery.refetch(), agentsQuery.refetch(), detailQuery.refetch()]),
