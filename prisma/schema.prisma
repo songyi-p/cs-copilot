@@ -266,16 +266,17 @@ model Policy {
 }
 
 model PolicySection {
-    sectionId        String   @id
+    sectionId        String                 @id
     policyId         String
     section          String
-    content          String   @db.Text
+    content          String                 @db.Text
     keywords         String[]
     ticketCategories String[]
     orderStatuses    String[]
-    policy           Policy   @relation(fields: [policyId], references: [policyId], onDelete: Cascade)
-    createdAt        DateTime @default(now())
-    updatedAt        DateTime @updatedAt
+    embedding        Unsupported("vector")?
+    policy           Policy                 @relation(fields: [policyId], references: [policyId], onDelete: Cascade)
+    createdAt        DateTime               @default(now())
+    updatedAt        DateTime               @updatedAt
 
     @@index([policyId])
 }
