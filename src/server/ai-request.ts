@@ -1,5 +1,5 @@
 import { getTicketDetail } from "@/server/ticket-service";
-import { searchPolicies } from "@/server/policy-service";
+import { searchPolicies } from "@/server/policy-search";
 import type { CurrentAgent } from "@/server/current-agent";
 import type { AiReq } from "@/utils/types";
 
