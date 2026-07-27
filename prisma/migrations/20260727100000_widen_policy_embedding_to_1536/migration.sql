@@ -1,0 +1,12 @@
+-- Widen PolicySection.embedding from 1024 to 1536.
+--
+-- The original 1024 was chosen to share one column between two different
+-- embedding providers: local Ollama (bge-m3, native 1024-dim) and OpenAI
+-- (text-embedding-3-small, truncated down via the `dimensions` param). The
+-- project has since switched to OpenAI only (local and prod), so there's no
+-- reason to truncate anymore -- use text-embedding-3-small's native 1536-dim
+-- output for full precision.
+--
+-- Safe to run even though no rows have embeddings yet (db:sync-policies
+-- hasn't been executed against this migration's predecessor).
+ALTER TABLE "PolicySection" ALTER COLUMN "embedding" TYPE vector(1536);

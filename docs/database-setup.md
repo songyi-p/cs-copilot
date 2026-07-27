@@ -40,7 +40,7 @@ OPENAI_MODEL=gpt-5.4-nano
 Auth.js secret은 다음 명령으로 생성할 수 있다.
 
 ```bash
-npx auth secret --copy
+openssl rand -base64 32
 ```
 
 ## 초기화와 배포
@@ -106,6 +106,8 @@ User user-demo-yoon
 - 중복 승인·이관 요청이 부분 저장 없이 `409`로 실패하는지 확인
 - 비로그인 요청과 다른 상담사의 티켓 상세 요청이 차단되는지 확인
 - AI 요청에 고객 프로필, 상담사, 처리 이력이 포함되지 않는지 확인
+- `npm run db:sync-policies` 실행 후 `PolicySection.embedding`이 모두 채워졌는지 확인
+- `npm run db:verify-policy-search`로 20개 평가 문의의 정책 검색 재현율이 기준선 이상인지 확인
 
 ## 정책 데이터
 
