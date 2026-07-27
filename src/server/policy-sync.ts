@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import type { PrismaClient } from "@prisma/client";
 import type { PolicySearchItem } from "@/utils/types";
+import { embedText, toVectorLiteral } from "./embedding";
 
 type ParsedPolicy = {
   policyId: string;
@@ -98,6 +99,13 @@ export async function syncPolicies(prisma: PrismaClient) {
           policyId: policy.policyId,
         },
       });
+
+      const embedding = await embedText(`${policy.title} ${section.section} ${section.content}`);
+      await prisma.$executeRaw`
+        UPDATE "PolicySection"
+        SET embedding = ${toVectorLiteral(embedding)}::vector
+        WHERE "sectionId" = ${metadata.sectionId}
+      `;
     }
     await prisma.policySection.deleteMany({
       where: { policyId: policy.policyId, sectionId: { notIn: [...sectionIds] } },
