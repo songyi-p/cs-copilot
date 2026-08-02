@@ -108,6 +108,7 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
         ) : (
           <AiAssistant
             suggestion={desk.suggestion}
+            streamedReplyDraft={desk.streamedReplyDraft}
             status={desk.aiStatus}
             error={desk.aiError}
             draft={desk.draft}
@@ -124,8 +125,8 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
         isResolved={ticket.status === "RESOLVED"}
         canEdit={desk.canEdit}
         canSaveDraft={Boolean(desk.draft.trim() || desk.suggestion?.replyDraft)}
-        canApprove={Boolean(desk.suggestion)}
-        isPending={desk.isMutating || desk.isSwitchingTicket}
+        canApprove={Boolean(desk.suggestion) && !desk.isAiFetching}
+        isPending={desk.isMutating || desk.isSwitchingTicket || desk.isAiFetching}
         transferTargets={desk.agents.filter((item: Agent) => item.agentId !== ticket.assigneeId)}
       />
       <Toast message={desk.notice} tone={desk.noticeTone} onClose={desk.closeNotice} />

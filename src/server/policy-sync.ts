@@ -15,7 +15,7 @@ type ParsedPolicy = {
 const policyDirectory = new URL("../data/policies/", import.meta.url);
 const policyIndexUrl = new URL("../data/policy-search-index.json", import.meta.url);
 
-const parsePolicyMarkdown = (source: string, sourcePath: string): ParsedPolicy => {
+export const parsePolicyMarkdown = (source: string, sourcePath: string): ParsedPolicy => {
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   if (!match) throw new Error(`${sourcePath}: 정책 frontmatter 형식이 올바르지 않습니다.`);
 
@@ -32,10 +32,16 @@ const parsePolicyMarkdown = (source: string, sourcePath: string): ParsedPolicy =
   }
 
   const body = match[2].replace(/^# .*\n+/, "");
-  const sections = [...body.matchAll(/^## (.+)\n([\s\S]*?)(?=^## |$)/gm)].map((section) => ({
-    section: section[1].trim(),
-    content: section[2].trim().replace(/\n+/g, " "),
-  }));
+  const sections = body
+    .split(/^## /m)
+    .slice(1)
+    .map((block) => {
+      const [heading, ...contentLines] = block.split("\n");
+      return {
+        section: heading.trim(),
+        content: contentLines.join("\n").trim().replace(/\n+/g, " "),
+      };
+    });
   if (!sections.length) throw new Error(`${sourcePath}: 정책 섹션이 없습니다.`);
 
   return {

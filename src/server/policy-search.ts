@@ -7,6 +7,7 @@ type PolicySearchInput = {
   inquiry: string;
   ticketCategory: string;
   orderStatus?: string;
+  requestId?: string;
 };
 
 const CANDIDATE_LIMIT = 12;
@@ -31,10 +32,15 @@ export async function searchPolicies({
   inquiry,
   ticketCategory,
   orderStatus,
+  requestId,
 }: PolicySearchInput): Promise<PolicySearchResult[]> {
+  const startedAt = performance.now();
   const queryText = `${title} ${inquiry}`;
+  const embeddingStartedAt = performance.now();
   const queryEmbedding = toVectorLiteral(await embedText(queryText));
+  const embeddingMs = Math.round(performance.now() - embeddingStartedAt);
 
+  const vectorQueryStartedAt = performance.now();
   const candidates = await prisma.$queryRaw<CandidateRow[]>`
     SELECT
       s."sectionId"      AS "sectionId",
@@ -53,10 +59,12 @@ export async function searchPolicies({
     ORDER BY s."embedding" <=> ${queryEmbedding}::vector ASC
     LIMIT ${CANDIDATE_LIMIT}
   `;
+  const vectorQueryMs = Math.round(performance.now() - vectorQueryStartedAt);
 
+  const rankingStartedAt = performance.now();
   const normalizedQuery = normalize(queryText);
 
-  return candidates
+  const results = candidates
     .map((item) => {
       const matchedKeywords = item.keywords.filter((keyword) =>
         normalizedQuery.includes(normalize(keyword)),
@@ -85,4 +93,16 @@ export async function searchPolicies({
         right.score - left.score || left.sectionId.localeCompare(right.sectionId, "ko"),
     )
     .slice(0, 3);
+
+  console.info("[ai-suggestion] policy-search", {
+    requestId,
+    queryChars: queryText.length,
+    embeddingMs,
+    vectorQueryMs,
+    rankingMs: Math.round(performance.now() - rankingStartedAt),
+    candidateCount: candidates.length,
+    resultCount: results.length,
+    totalMs: Math.round(performance.now() - startedAt),
+  });
+  return results;
 }
