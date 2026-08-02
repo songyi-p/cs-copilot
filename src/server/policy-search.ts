@@ -27,20 +27,6 @@ type CandidateRow = {
   similarity: number;
 };
 
-const SEARCH_CACHE_TTL_MS = 2 * 60 * 1000;
-const SEARCH_CACHE_MAX_ENTRIES = 500;
-const searchCache = new Map<string, { expiresAt: number; results: PolicySearchResult[] }>();
-
-function rememberSearchResult(key: string, results: PolicySearchResult[]) {
-  if (searchCache.size >= SEARCH_CACHE_MAX_ENTRIES) {
-    const now = Date.now();
-    for (const [k, v] of searchCache) {
-      if (v.expiresAt <= now) searchCache.delete(k);
-    }
-  }
-  searchCache.set(key, { expiresAt: Date.now() + SEARCH_CACHE_TTL_MS, results });
-}
-
 export async function searchPolicies({
   title,
   inquiry,
@@ -49,18 +35,6 @@ export async function searchPolicies({
   requestId,
 }: PolicySearchInput): Promise<PolicySearchResult[]> {
   const startedAt = performance.now();
-  const cacheKey = JSON.stringify({ title, inquiry, ticketCategory, orderStatus });
-  const cached = searchCache.get(cacheKey);
-  if (cached && cached.expiresAt > Date.now()) {
-    console.info("[ai-suggestion] policy-search", {
-      requestId,
-      cacheHit: true,
-      resultCount: cached.results.length,
-      totalMs: Math.round(performance.now() - startedAt),
-    });
-    return cached.results;
-  }
-
   const queryText = `${title} ${inquiry}`;
   const embeddingStartedAt = performance.now();
   const queryEmbedding = toVectorLiteral(await embedText(queryText));
@@ -120,10 +94,8 @@ export async function searchPolicies({
     )
     .slice(0, 3);
 
-  rememberSearchResult(cacheKey, results);
   console.info("[ai-suggestion] policy-search", {
     requestId,
-    cacheHit: false,
     queryChars: queryText.length,
     embeddingMs,
     vectorQueryMs,
