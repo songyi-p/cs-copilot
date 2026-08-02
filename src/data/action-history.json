@@ -25,5 +25,52 @@
     "aiDecision": "ADOPTED",
     "agentId": "agent-lee",
     "createdAt": "2026-07-13T11:16:00+09:00"
+  },
+  {
+    "historyId": "HIS-004",
+    "ticketId": "TKT-1006",
+    "suggestedAction": "REFUND_STATUS_NOTICE",
+    "finalAction": "DRAFT_SAVED",
+    "agentId": "agent-park",
+    "finalResponse": "환불 승인 후 카드 결제 취소는 영업일 기준 3~5일 정도 소요될 수 있습니다.",
+    "actionLabel": "답변 초안 저장",
+    "eventType": "DRAFT_SAVED",
+    "createdAt": "2026-07-11T15:58:00+09:00"
+  },
+  {
+    "historyId": "HIS-005",
+    "ticketId": "TKT-1007",
+    "suggestedAction": "RETURN_FEE_NOTICE",
+    "finalAction": "DRAFT_SAVED",
+    "agentId": "agent-kim",
+    "finalResponse": "단순 변심 반품은 최초 무료 배송 여부와 관계없이 왕복 배송비가 차감될 수 있습니다.",
+    "actionLabel": "답변 초안 저장",
+    "eventType": "DRAFT_SAVED",
+    "createdAt": "2026-07-10T13:25:00+09:00"
+  },
+  {
+    "historyId": "HIS-006",
+    "ticketId": "TKT-1004",
+    "suggestedAction": "ADDRESS_CHANGE_CHECK",
+    "finalAction": "ESCALATE",
+    "aiDecision": "ADOPTED",
+    "agentId": "agent-yoon",
+    "actionLabel": "배송지 변경 확인 이관",
+    "eventType": "ESCALATED",
+    "note": "배송 중 주문이라 택배사 수령지 변경 가능 여부 확인이 필요합니다.",
+    "fromAgentId": "agent-yoon",
+    "toAgentId": "agent-lee",
+    "createdAt": "2026-07-13T11:12:00+09:00"
+  },
+  {
+    "historyId": "HIS-007",
+    "ticketId": "TKT-1001",
+    "suggestedAction": "DELIVERY_TRACE",
+    "finalAction": "DRAFT_SAVED",
+    "agentId": "agent-yoon",
+    "finalResponse": "배송 흐름을 확인한 뒤 예상 도착일과 지연 보상 가능 여부를 안내드리겠습니다.",
+    "actionLabel": "답변 초안 저장",
+    "eventType": "DRAFT_SAVED",
+    "createdAt": "2026-07-16T09:18:00+09:00"
   }
 ]

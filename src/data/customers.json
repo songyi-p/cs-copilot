@@ -68,5 +68,40 @@
     "grade": "SILVER",
     "recentOrderCount": 2,
     "recentCsCount": 1
+  },
+  {
+    "customerId": "CUS-011",
+    "name": "문하린",
+    "grade": "SILVER",
+    "recentOrderCount": 3,
+    "recentCsCount": 0
+  },
+  {
+    "customerId": "CUS-012",
+    "name": "임도현",
+    "grade": "SILVER",
+    "recentOrderCount": 1,
+    "recentCsCount": 0
+  },
+  {
+    "customerId": "CUS-013",
+    "name": "배지은",
+    "grade": "VIP",
+    "recentOrderCount": 8,
+    "recentCsCount": 2
+  },
+  {
+    "customerId": "CUS-014",
+    "name": "류현우",
+    "grade": "BRONZE",
+    "recentOrderCount": 1,
+    "recentCsCount": 0
+  },
+  {
+    "customerId": "CUS-015",
+    "name": "노수아",
+    "grade": "GOLD",
+    "recentOrderCount": 5,
+    "recentCsCount": 1
   }
 ]

@@ -198,5 +198,95 @@
     "deliveryExpectedAt": "2026-07-18",
     "deliveredAt": null,
     "paymentAmount": 62000
+  },
+  {
+    "orderId": "ORD-202607-1021",
+    "customerId": "CUS-011",
+    "productName": "경량 하프 집업",
+    "orderStatus": "REFUNDED",
+    "orderedAt": "2026-07-06",
+    "deliveryExpectedAt": "2026-07-10",
+    "deliveredAt": "2026-07-09",
+    "paymentAmount": 68000
+  },
+  {
+    "orderId": "ORD-202607-1023",
+    "customerId": "CUS-013",
+    "productName": "리브드 니트 베스트",
+    "orderStatus": "REFUNDED",
+    "orderedAt": "2026-07-01",
+    "deliveryExpectedAt": "2026-07-05",
+    "deliveredAt": "2026-07-04",
+    "paymentAmount": 46000
+  },
+  {
+    "orderId": "ORD-202607-1024",
+    "customerId": "CUS-014",
+    "productName": "오가닉 코튼 셔츠",
+    "orderStatus": "DELIVERED",
+    "orderedAt": "2026-07-12",
+    "deliveryExpectedAt": "2026-07-16",
+    "deliveredAt": "2026-07-15",
+    "paymentAmount": 58000
+  },
+  {
+    "orderId": "ORD-202607-1025",
+    "customerId": "CUS-015",
+    "productName": "스웨이드 미니 파우치",
+    "orderStatus": "DELIVERED",
+    "orderedAt": "2026-07-13",
+    "deliveryExpectedAt": "2026-07-17",
+    "deliveredAt": "2026-07-17",
+    "paymentAmount": 28000
+  },
+  {
+    "orderId": "ORD-202607-1026",
+    "customerId": "CUS-004",
+    "productName": "쿨링 와이드 팬츠",
+    "orderStatus": "PAID",
+    "orderedAt": "2026-07-19",
+    "deliveryExpectedAt": "2026-07-24",
+    "deliveredAt": null,
+    "paymentAmount": 54000
+  },
+  {
+    "orderId": "ORD-202607-1027",
+    "customerId": "CUS-002",
+    "productName": "린넨 블렌드 재킷",
+    "orderStatus": "DELIVERED",
+    "orderedAt": "2026-07-08",
+    "deliveryExpectedAt": "2026-07-12",
+    "deliveredAt": "2026-07-11",
+    "paymentAmount": 99000
+  },
+  {
+    "orderId": "ORD-202607-1028",
+    "customerId": "CUS-009",
+    "productName": "슬림 카드 홀더",
+    "orderStatus": "DELIVERED",
+    "orderedAt": "2026-07-14",
+    "deliveryExpectedAt": "2026-07-18",
+    "deliveredAt": "2026-07-17",
+    "paymentAmount": 39000
+  },
+  {
+    "orderId": "ORD-202607-1029",
+    "customerId": "CUS-007",
+    "productName": "스포츠 샌들",
+    "orderStatus": "IN_TRANSIT",
+    "orderedAt": "2026-07-13",
+    "deliveryExpectedAt": "2026-07-18",
+    "deliveredAt": null,
+    "paymentAmount": 76000
+  },
+  {
+    "orderId": "ORD-202607-1030",
+    "customerId": "CUS-010",
+    "productName": "코튼 피케 티셔츠",
+    "orderStatus": "PREPARING",
+    "orderedAt": "2026-07-18",
+    "deliveryExpectedAt": "2026-07-23",
+    "deliveredAt": null,
+    "paymentAmount": 43000
   }
 ]
