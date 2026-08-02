@@ -165,8 +165,9 @@ const historySuggestion = (
 });
 
 export async function listTickets(agent: CurrentAgent): Promise<TicketListData> {
+  const where = agent.role === "ADMIN" ? undefined : { assigneeId: agent.agentId };
   const records = await prisma.ticket.findMany({
-    where: agent.role === "ADMIN" ? undefined : { assigneeId: agent.agentId },
+    where,
     include: {
       customer: true,
     },

@@ -1,7 +1,9 @@
+import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import {
   AiDecision,
   CustomerGrade,
+  HistoryEventType,
   OrderStatus,
   PrismaClient,
   TicketCategory,
@@ -127,16 +129,24 @@ async function seed() {
   }
 
   for (const history of actionHistoryData) {
+    const aiDecision = history.aiDecision
+      ? parseEnum(AiDecision, history.aiDecision, "ActionHistory.aiDecision")
+      : null;
+    const eventType = history.eventType
+      ? parseEnum(HistoryEventType, history.eventType, "ActionHistory.eventType")
+      : null;
     await prisma.actionHistory.upsert({
       where: { historyId: history.historyId },
       update: {
         ...history,
-        aiDecision: parseEnum(AiDecision, history.aiDecision, "ActionHistory.aiDecision"),
+        aiDecision,
+        eventType,
         createdAt: new Date(history.createdAt),
       },
       create: {
         ...history,
-        aiDecision: parseEnum(AiDecision, history.aiDecision, "ActionHistory.aiDecision"),
+        aiDecision,
+        eventType,
         createdAt: new Date(history.createdAt),
       },
     });

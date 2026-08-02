@@ -92,6 +92,7 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
           customers={desk.customers}
           selectedId={desk.selectedId}
           onSelect={desk.selectTicket}
+          onPrefetch={desk.prefetchTicket}
         />
         <TicketDetail
           ticket={ticket}
