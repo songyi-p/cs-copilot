@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-export const MAX_REPLY_LEN = 500;
+export const MAX_REPLY_LEN = 450;
 export const MAX_POLICY_REFS = 3;
-export const MAX_POLICY_REASON_LEN = 120;
-export const MAX_SCORE_REASON_LEN = 120;
-export const MAX_MISSING_INFO = 3;
-export const MAX_MISSING_INFO_LEN = 160;
+export const MAX_POLICY_REASON_LEN = 90;
+export const MAX_SCORE_REASON_LEN = 90;
+export const MAX_MISSING_INFO = 2;
+export const MAX_MISSING_INFO_LEN = 100;
 
 export const aiActionSchema = z.enum([
   "REFUND_REVIEW",
