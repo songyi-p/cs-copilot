@@ -1,5 +1,6 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { requireCurrentAgent } from "@/server/current-agent";
+import { requireSessionAgent } from "@/server/current-agent";
 import { apiErrorResponse } from "@/server/errors";
 import { getTicketDetail } from "@/server/ticket-service";
 
@@ -10,11 +11,36 @@ type TicketRouteContext = {
 };
 
 export async function GET(_request: Request, context: TicketRouteContext) {
+  const requestId = randomUUID();
+  const startedAt = performance.now();
+  let stage = "auth";
+
   try {
-    const agent = await requireCurrentAgent();
+    const agent = await requireSessionAgent();
+    const sessionMs = performance.now() - startedAt;
+
+    stage = "params";
     const { ticketId } = await context.params;
-    return NextResponse.json(await getTicketDetail(ticketId, agent));
+
+    stage = "ticket-detail";
+    const detail = await getTicketDetail(ticketId, agent);
+    const totalMs = performance.now() - startedAt;
+
+    console.info("[tickets:detail] completed", {
+      requestId,
+      ticketId,
+      sessionMs: Math.round(sessionMs),
+      detailMs: Math.round(totalMs - sessionMs),
+      totalMs: Math.round(totalMs),
+    });
+
+    return NextResponse.json(detail);
   } catch (error) {
+    console.error("[tickets:detail] failed", {
+      requestId,
+      stage,
+      totalMs: Math.round(performance.now() - startedAt),
+    });
     return apiErrorResponse(error, "tickets:detail");
   }
 }

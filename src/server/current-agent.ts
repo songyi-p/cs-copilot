@@ -8,17 +8,34 @@ export type CurrentAgent = {
   role: "AGENT" | "ADMIN";
 };
 
-export async function requireCurrentAgent(): Promise<CurrentAgent> {
+const getSessionAgent = async (): Promise<CurrentAgent> => {
   const session = await auth();
 
   if (!session?.user.agentId) {
     throw new ServerError("로그인이 필요합니다.", 401, "UNAUTHORIZED");
   }
 
+  const role = session.user.role;
+  if (role !== "AGENT" && role !== "ADMIN") {
+    throw new ServerError("로그인 정보가 올바르지 않습니다.", 401, "UNAUTHORIZED");
+  }
+
+  return {
+    agentId: session.user.agentId,
+    name: session.user.name ?? "",
+    role,
+  };
+};
+
+export const requireSessionAgent = getSessionAgent;
+
+export async function requireCurrentAgent(): Promise<CurrentAgent> {
+  const sessionAgent = await getSessionAgent();
+
   requireDatabaseConfig();
   const agent = await prisma.agent.findUnique({
     where: {
-      agentId: session.user.agentId,
+      agentId: sessionAgent.agentId,
       isActive: true,
     },
     select: {
