@@ -8,6 +8,7 @@ import {
 import { requireCurrentAgent } from "@/server/current-agent";
 import { ServerError } from "@/server/errors";
 import { buildAiRequest } from "@/server/ai-request";
+import { JsonStringFieldExtractor } from "@/utils/json-stream";
 import { z } from "zod";
 
 export const runtime = "nodejs";
@@ -52,8 +53,17 @@ export async function POST(request: Request) {
     };
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
+        const replyDraftExtractor = new JsonStringFieldExtractor("replyDraft", (draftDelta) => {
+          send(controller, { type: "draft_delta", delta: draftDelta });
+        });
         try {
-          const suggestion = await streamAiSuggestion(input, (delta) => send(controller, { type: "delta", delta }), requestId, abortController.signal);
+          const suggestion = await streamAiSuggestion(
+            input,
+            (delta) => replyDraftExtractor.push(delta),
+            requestId,
+            abortController.signal,
+          );
+          replyDraftExtractor.finish();
           send(controller, { type: "result", suggestion });
           console.info("[ai-suggestion] request-completed", {
             requestId,

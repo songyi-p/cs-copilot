@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { getAiSuggestion } from "@/utils/req";
-import { JsonStringFieldExtractor } from "@/utils/json-stream";
 import type { AiSuggestion } from "@/utils/types";
 
 export const useAiSuggestion = (
@@ -19,15 +18,12 @@ export const useAiSuggestion = (
     queryFn: async ({ signal }) => {
       const generation = ++requestGeneration.current;
       setStreamedReplyDraft("");
-      const extractor = new JsonStringFieldExtractor("replyDraft", (text) => {
-        if (requestGeneration.current === generation) {
-          setStreamedReplyDraft((value) => value + text);
-        }
-      });
       try {
-        const suggestion = await getAiSuggestion(ticketId, signal, (delta) => extractor.push(delta));
-        extractor.finish();
-        return suggestion;
+        return await getAiSuggestion(ticketId, signal, (draftDelta) => {
+          if (requestGeneration.current === generation) {
+            setStreamedReplyDraft((value) => value + draftDelta);
+          }
+        });
       } catch (error) {
         if (requestGeneration.current === generation) setStreamedReplyDraft("");
         throw error;

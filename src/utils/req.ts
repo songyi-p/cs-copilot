@@ -90,7 +90,7 @@ export const getAiSuggestion = async (
       for (const line of lines) {
         if (!line) continue;
         const event = JSON.parse(line) as { type: string; delta?: string; suggestion?: unknown; message?: string };
-        if (event.type === "delta" && event.delta) onTextDelta?.(event.delta);
+        if (event.type === "draft_delta" && event.delta) onTextDelta?.(event.delta);
         if (event.type === "result") suggestion = aiSuggestionSchema.parse(event.suggestion);
         if (event.type === "error") throw new Error(event.message);
       }
