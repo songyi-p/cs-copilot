@@ -67,11 +67,37 @@ export const buildAiReq = (
 
 export const getAiSuggestion = async (
   ticketId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onTextDelta?: (delta: string) => void,
 ): Promise<AiSuggestion> => {
   try {
-    const res = await apiClient.post<unknown>("/api/ai-suggestion", { ticketId }, { signal });
-    return aiSuggestionSchema.parse(res.data);
+    const response = await fetch("/api/ai-suggestion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ticketId }),
+      signal,
+    });
+    if (!response.ok || !response.body) throw new Error("AI 제안을 생성하지 못했습니다.");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let suggestion: AiSuggestion | undefined;
+    while (true) {
+      const { done, value } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+      for (const line of lines) {
+        if (!line) continue;
+        const event = JSON.parse(line) as { type: string; delta?: string; suggestion?: unknown; message?: string };
+        if (event.type === "delta" && event.delta) onTextDelta?.(event.delta);
+        if (event.type === "result") suggestion = aiSuggestionSchema.parse(event.suggestion);
+        if (event.type === "error") throw new Error(event.message);
+      }
+      if (done) break;
+    }
+    if (!suggestion) throw new Error("AI 제안을 생성하지 못했습니다.");
+    return suggestion;
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
       throw new Error("AI 제안 응답 형식이 올바르지 않습니다.");

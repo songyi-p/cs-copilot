@@ -236,6 +236,48 @@ export const requestAiSuggestion = async (
   }
 };
 
+export const streamAiSuggestion = async (
+  req: AiReq,
+  onTextDelta: (delta: string) => void,
+  requestId?: string,
+  signal?: AbortSignal,
+): Promise<AiSuggestion> => {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new AiSuggestionError("OPENAI_API_KEY is not configured.", "CONFIGURATION", "MISSING_API_KEY");
+
+  const startedAt = Date.now();
+  const model = process.env.OPENAI_MODEL || DEFAULT_MODEL;
+  const openai = new OpenAI({ apiKey, timeout: 30_000, maxRetries: 2 });
+  try {
+    const stream = openai.responses.stream({
+      model,
+      store: false,
+      prompt_cache_key: PROMPT_CACHE_KEY,
+      input: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: JSON.stringify(buildAiContext(req)) },
+      ],
+      text: { verbosity: "low", format: zodTextFormat(aiOutputSchema, "cs_copilot_suggestion") },
+    });
+    const abortStream = () => stream.abort();
+    if (signal?.aborted) abortStream();
+    else signal?.addEventListener("abort", abortStream, { once: true });
+    stream.on("response.output_text.delta", (event) => onTextDelta(event.delta));
+    try {
+      const response = await stream.finalResponse();
+      if (!response.output_parsed) throw new AiSuggestionError("The AI returned no parsed output.", "INVALID_RESPONSE", "EMPTY_OUTPUT");
+      const suggestion = validateSuggestion(parseAiOutput(response.output_parsed), req.policies);
+      console.info("[ai-suggestion] stream-completed", { requestId, durationMs: Date.now() - startedAt, model, inputTokens: response.usage?.input_tokens, outputTokens: response.usage?.output_tokens });
+      return suggestion;
+    } finally {
+      signal?.removeEventListener("abort", abortStream);
+    }
+  } catch (error: unknown) {
+    if (error instanceof AiSuggestionError) throw error;
+    throw new AiSuggestionError(error instanceof Error ? error.message : "The AI request failed.", "PROVIDER", "PROVIDER_REQUEST");
+  }
+};
+
 export const getAiErrorStatus = (error: unknown) => {
   if (error instanceof AiSuggestionError && error.code === "CONFIGURATION") return 503;
   if (error instanceof AiSuggestionError) return 502;

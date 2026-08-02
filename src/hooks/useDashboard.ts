@@ -18,6 +18,8 @@ export function useDashboard(currentAgent: Agent) {
   return {
     ...workspace,
     suggestion,
+    streamedReplyDraft: aiQuery.streamedReplyDraft,
+    isAiFetching: aiQuery.isFetching,
     aiStatus,
     aiError: aiQuery.isError ? aiQuery.error.message : "",
     retryAi: () => aiQuery.refetch(),

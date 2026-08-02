@@ -1,8 +1,9 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
   getAiDiagnostics,
   getAiErrorStatus,
-  requestAiSuggestion,
+  streamAiSuggestion,
 } from "@/server/ai-suggestion";
 import { requireCurrentAgent } from "@/server/current-agent";
 import { ServerError } from "@/server/errors";
@@ -13,6 +14,8 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
+  const requestId = randomUUID();
+  const startedAt = performance.now();
   let agent;
   try {
     agent = await requireCurrentAgent();
@@ -38,13 +41,55 @@ export async function POST(request: Request) {
   }
 
   try {
-    const input = await buildAiRequest(ticketId, agent);
-    const suggestion = await requestAiSuggestion(input);
-    return NextResponse.json(suggestion);
+    const input = await buildAiRequest(ticketId, agent, requestId);
+    const encoder = new TextEncoder();
+    const abortController = new AbortController();
+    let closed = false;
+    const abortUpstream = () => abortController.abort();
+    request.signal.addEventListener("abort", abortUpstream, { once: true });
+    const send = (controller: ReadableStreamDefaultController<Uint8Array>, value: unknown) => {
+      if (!closed) controller.enqueue(encoder.encode(`${JSON.stringify(value)}\n`));
+    };
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        try {
+          const suggestion = await streamAiSuggestion(input, (delta) => send(controller, { type: "delta", delta }), requestId, abortController.signal);
+          send(controller, { type: "result", suggestion });
+          console.info("[ai-suggestion] request-completed", {
+            requestId,
+            totalMs: Math.round(performance.now() - startedAt),
+          });
+        } catch (error) {
+          if (!abortController.signal.aborted) {
+            console.error("[ai-suggestion] request failed", {
+              requestId,
+              totalMs: Math.round(performance.now() - startedAt),
+              ...getAiDiagnostics(error),
+            });
+            send(controller, { type: "error", message: "AI 제안을 생성하지 못했습니다." });
+          }
+        } finally {
+          request.signal.removeEventListener("abort", abortUpstream);
+          if (!closed) {
+            closed = true;
+            controller.close();
+          }
+        }
+      },
+      cancel() {
+        closed = true;
+        abortUpstream();
+      },
+    });
+    return new Response(stream, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache" } });
   } catch (error) {
     const status = getAiErrorStatus(error);
     const diagnostics = getAiDiagnostics(error);
-    console.error("[ai-suggestion] request failed", diagnostics);
+    console.error("[ai-suggestion] request failed", {
+      requestId,
+      totalMs: Math.round(performance.now() - startedAt),
+      ...diagnostics,
+    });
     const message =
       status === 503
         ? "AI 제안 기능이 아직 설정되지 않았습니다."

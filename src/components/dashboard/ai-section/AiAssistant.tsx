@@ -15,6 +15,7 @@ const scoreStyles: Record<AiScore, string> = {
 
 export function AiAssistant({
   suggestion,
+  streamedReplyDraft,
   status,
   error,
   draft,
@@ -23,6 +24,7 @@ export function AiAssistant({
   canEdit,
 }: {
   suggestion?: AiSuggestion;
+  streamedReplyDraft: string;
   status: "loading" | "success" | "error";
   error: string;
   draft: string;
@@ -30,7 +32,11 @@ export function AiAssistant({
   onRetry: () => void;
   canEdit: boolean;
 }) {
-  const response = draft || suggestion?.replyDraft || "";
+  const response =
+    draft ||
+    (status === "loading" ? streamedReplyDraft : suggestion?.replyDraft) ||
+    streamedReplyDraft;
+  const isWaitingForFirstDraft = status === "loading" && !streamedReplyDraft;
   const displayedAction = suggestion
     ? aiActionLabel[suggestion.recommendedAction]
     : "AI 제안을 기다리는 중입니다.";
@@ -47,7 +53,7 @@ export function AiAssistant({
         </div>
       </div>
 
-      {status === "loading" && (
+      {isWaitingForFirstDraft && (
         <p className="mb-5 text-xs leading-[1.6] text-muted">
           주문 정보와 검색된 정책을 바탕으로 AI 제안을 생성하고 있습니다.
         </p>
@@ -102,7 +108,7 @@ export function AiAssistant({
             }
             disabled={!canEdit || status === "loading"}
           />
-          {status === "loading" && (
+          {isWaitingForFirstDraft && (
             <div
               className="absolute inset-0 grid place-items-center rounded-md border border-[#cddcf6] bg-[#f4f8ff]/92 backdrop-blur-[1px]"
               role="status"
