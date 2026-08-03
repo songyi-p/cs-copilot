@@ -5,6 +5,8 @@ import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-quer
 import { getAgents, getTicketDetail, getTickets } from "@/utils/req";
 import type { ActionHistory, Agent, Ticket, TicketDetailData, TicketListData } from "@/utils/types";
 
+const AGENT_LIST_STALE_TIME = 10 * 60 * 1000;
+
 export function useTicketQuery(currentAgent: Agent) {
   const [activeId, setActiveId] = useState("");
   const queryClient = useQueryClient();
@@ -17,6 +19,7 @@ export function useTicketQuery(currentAgent: Agent) {
   const agentsQuery = useQuery<Agent[]>({
     queryKey: ["agents"],
     queryFn: ({ signal }) => getAgents(signal),
+    staleTime: AGENT_LIST_STALE_TIME,
   });
 
   const tickets: Ticket[] = ticketsQuery.data?.tickets ?? [];

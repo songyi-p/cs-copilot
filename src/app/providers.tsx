@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+const DEFAULT_STALE_TIME = 5 * 60 * 1000;
+
 export function Providers({ children }: { children: ReactNode }) {
   const [queryClient] = useState(
     () =>
@@ -11,7 +13,7 @@ export function Providers({ children }: { children: ReactNode }) {
           queries: {
             retry: false,
             refetchOnWindowFocus: false,
-            staleTime: Number.POSITIVE_INFINITY,
+            staleTime: DEFAULT_STALE_TIME,
           },
         },
       })
