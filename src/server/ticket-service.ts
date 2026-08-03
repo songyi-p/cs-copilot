@@ -11,6 +11,7 @@ import { aiScoreSchema, policyRefSchema } from "@/utils/schemas";
 import type {
   ActionHistory,
   Agent,
+  AiReq,
   ApproveTicketInput,
   Customer,
   MutationResult,
@@ -37,15 +38,41 @@ const ticketInclude = {
   },
 } satisfies Prisma.TicketInclude;
 
+const aiTicketSelect = {
+  assigneeId: true,
+  title: true,
+  inquiry: true,
+  category: true,
+  order: {
+    select: {
+      orderId: true,
+      productName: true,
+      orderStatus: true,
+      orderedAt: true,
+      deliveryExpectedAt: true,
+      deliveredAt: true,
+      paymentAmount: true,
+    },
+  },
+} satisfies Prisma.TicketSelect;
+
 type TicketRecord = Prisma.TicketGetPayload<{
   include: typeof ticketInclude;
 }>;
 
 type TicketAccessRecord = {
   assigneeId: string;
+};
+
+type TicketMutationRecord = TicketAccessRecord & {
   status: "OPEN" | "IN_REVIEW" | "ESCALATED" | "RESOLVED";
   version: number;
 };
+
+type AiTicketContext = Pick<
+  AiReq,
+  "inquiryTitle" | "inquiryContent" | "ticketCategory" | "order"
+>;
 
 const toTicket = (ticket: TicketRow): Ticket => ({
   ticketId: ticket.ticketId,
@@ -143,13 +170,13 @@ const assertTicketAccess: (
   }
 };
 
-const assertNotResolved = (ticket: TicketAccessRecord) => {
+const assertNotResolved = (ticket: TicketMutationRecord) => {
   if (ticket.status === "RESOLVED") {
     throw new ServerError("이미 처리 완료된 티켓입니다.", 409, "TICKET_RESOLVED");
   }
 };
 
-const assertApprovable = (ticket: TicketAccessRecord) => {
+const assertApprovable = (ticket: TicketMutationRecord) => {
   assertNotResolved(ticket);
   if (ticket.status === "ESCALATED") {
     throw new ServerError("이관된 티켓은 바로 승인할 수 없습니다.", 409, "TICKET_ESCALATED");
@@ -197,6 +224,36 @@ export async function getTicketDetail(
 
   assertTicketAccess(record, agent, "read");
   return toDetail(record);
+}
+
+export async function getAiTicketContext(
+  ticketId: string,
+  agent: CurrentAgent,
+): Promise<AiTicketContext> {
+  const record = await prisma.ticket.findUnique({
+    where: { ticketId },
+    select: aiTicketSelect,
+  });
+
+  assertTicketAccess(record, agent, "read");
+
+  return {
+    inquiryTitle: record.title,
+    inquiryContent: record.inquiry,
+    ticketCategory: record.category,
+    order: record.order
+      ? {
+          orderId: record.order.orderId,
+          productName: record.order.productName,
+          orderStatus: record.order.orderStatus,
+          orderedAt: record.order.orderedAt.toISOString().slice(0, 10),
+          deliveryExpectedAt:
+            record.order.deliveryExpectedAt?.toISOString().slice(0, 10) ?? null,
+          deliveredAt: record.order.deliveredAt?.toISOString().slice(0, 10) ?? null,
+          paymentAmount: record.order.paymentAmount,
+        }
+      : null,
+  };
 }
 
 export async function listAgents(): Promise<Agent[]> {
