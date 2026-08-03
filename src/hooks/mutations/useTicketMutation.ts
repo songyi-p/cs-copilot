@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/hooks/queryKeys";
 import { approveTicketResponse, saveTicketDraft, transferTicketToAgent } from "@/utils/req";
 import type { AiSuggestion, SavedSuggestion } from "@/utils/types";
 
@@ -17,9 +18,8 @@ export function useTicketMutation(
   const queryClient = useQueryClient();
   const refreshWorkspace = (ticketId: string) =>
     Promise.all([
-      queryClient.invalidateQueries({ queryKey: ["tickets"] }),
-      queryClient.invalidateQueries({ queryKey: ["ticket"] }),
-      queryClient.invalidateQueries({ queryKey: ["ai-suggestion", ticketId] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.tickets.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.aiSuggestion.detail(ticketId) }),
     ]);
 
   const draftMutation = useMutation({
@@ -38,7 +38,9 @@ export function useTicketMutation(
       }),
     onSuccess: async (result, variables) => {
       showResult(result.message, "success");
-      await queryClient.invalidateQueries({ queryKey: ["ticket", variables.ticketId] });
+      await queryClient.invalidateQueries({
+        queryKey: queryKeys.tickets.detail(variables.ticketId),
+      });
     },
     onError: (error: Error) => showResult(error.message, "error"),
   });
