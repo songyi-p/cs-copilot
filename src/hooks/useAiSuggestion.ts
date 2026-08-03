@@ -3,6 +3,8 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { getAiSuggestion } from "@/utils/req";
 import type { AiSuggestion } from "@/utils/types";
 
+const AI_SUGGESTION_STALE_TIME = Number.POSITIVE_INFINITY;
+
 export const useAiSuggestion = (
   ticketId: string,
   enabled = true,
@@ -30,6 +32,7 @@ export const useAiSuggestion = (
       }
     },
     enabled: enabled && Boolean(ticketId),
+    staleTime: AI_SUGGESTION_STALE_TIME,
   });
   return { ...query, streamedReplyDraft };
 };

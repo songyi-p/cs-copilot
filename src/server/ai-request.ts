@@ -1,4 +1,4 @@
-import { getTicketDetail } from "@/server/ticket-service";
+import { getAiTicketContext } from "@/server/ticket-service";
 import { searchPolicies } from "@/server/policy-search";
 import type { CurrentAgent } from "@/server/current-agent";
 import type { AiReq } from "@/utils/types";
@@ -10,14 +10,14 @@ export async function buildAiRequest(
 ): Promise<AiReq> {
   const startedAt = performance.now();
   const ticketStartedAt = performance.now();
-  const detail = await getTicketDetail(ticketId, agent);
+  const context = await getAiTicketContext(ticketId, agent);
   const ticketMs = Math.round(performance.now() - ticketStartedAt);
   const policySearchStartedAt = performance.now();
   const policies = await searchPolicies({
-    title: detail.ticket.title,
-    inquiry: detail.ticket.inquiry,
-    ticketCategory: detail.ticket.category,
-    orderStatus: detail.order?.orderStatus,
+    title: context.inquiryTitle,
+    inquiry: context.inquiryContent,
+    ticketCategory: context.ticketCategory,
+    orderStatus: context.order?.orderStatus,
     requestId,
   });
   const policySearchMs = Math.round(performance.now() - policySearchStartedAt);
@@ -32,20 +32,7 @@ export async function buildAiRequest(
   });
 
   return {
-    inquiryTitle: detail.ticket.title,
-    inquiryContent: detail.ticket.inquiry,
-    ticketCategory: detail.ticket.category,
-    order: detail.order
-      ? {
-          orderId: detail.order.orderId,
-          productName: detail.order.productName,
-          orderStatus: detail.order.orderStatus,
-          orderedAt: detail.order.orderedAt,
-          deliveryExpectedAt: detail.order.deliveryExpectedAt,
-          deliveredAt: detail.order.deliveredAt,
-          paymentAmount: detail.order.paymentAmount,
-        }
-      : null,
+    ...context,
     policies: policies.map(({ policyId, section, content }) => ({ policyId, section, content })),
   };
 }
