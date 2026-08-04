@@ -1,6 +1,7 @@
 import { getAiTicketContext } from "../_server/ticket-service";
 import { searchPolicies } from "../_server/policy-search";
 import type { CurrentAgent } from "../_server/current-agent";
+import { aiReqSchema } from "@/utils/schemas";
 import type { AiReq } from "@/utils/types";
 
 export async function buildAiRequest(
@@ -31,8 +32,8 @@ export async function buildAiRequest(
     totalMs: Math.round(performance.now() - startedAt),
   });
 
-  return {
+  return aiReqSchema.parse({
     ...context,
     policies: policies.map(({ policyId, section, content }) => ({ policyId, section, content })),
-  };
+  });
 }

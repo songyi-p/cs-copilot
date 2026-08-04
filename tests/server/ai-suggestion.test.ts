@@ -14,6 +14,7 @@ import {
   MAX_REPLY_LEN,
   MAX_SCORE_REASON_LEN,
   aiOutputSchema,
+  aiReqSchema,
   parseAiOutput,
 } from "@/utils/schemas";
 import type { AiReq } from "@/utils/types";
@@ -45,6 +46,18 @@ test("유효하지 않은 기준일과 주문 날짜를 명시적으로 거부�
     () => deriveOrderFacts({ ...delayedOrder, deliveredAt: "invalid" }, new Date("2026-08-04")),
     /날짜 값이 올바르지 않습니다/,
   );
+});
+
+test("AI 요청은 달력상 존재하지 않는 주문 날짜를 거부한다", () => {
+  const parsed = aiReqSchema.safeParse({
+    inquiryTitle: "배송 문의",
+    inquiryContent: "배송 일정을 확인해 주세요.",
+    ticketCategory: "DELIVERY_DELAY",
+    order: { ...delayedOrder, deliveryExpectedAt: "2026-02-30" },
+    policies: [],
+  });
+
+  assert.equal(parsed.success, false);
 });
 
 test("결제 완료와 상품 준비 중 상태를 출고 전으로 분류한다", () => {
