@@ -30,18 +30,7 @@ export function TicketDetail({
 }) {
   return (
     <section className="mx-auto min-h-0 w-full max-w-215 overflow-y-auto px-8.5 pt-5.5 pb-9.5 max-mobile:px-4 max-mobile:py-5.5">
-      <div className="mb-5.5 flex items-start justify-between">
-        <div>
-          <p className="mb-1 font-mono text-[10px] font-medium tracking-[1.3px] text-eyebrow">
-            TICKET {ticket.ticketId}
-          </p>
-          <h2 className="m-0 text-[22px] font-bold tracking-[-0.5px]">{ticket.title}</h2>
-        </div>
-        <Badge tone={statusTone[ticket.status] ?? "neutral"}>
-          {statusLabel[ticket.status]}
-        </Badge>
-      </div>
-      <article className={cn(cardClass, "mb-3.5 flex items-center justify-between px-5 py-3.5")}>
+      <article className={cn(cardClass, "mb-5.5 flex items-center justify-between px-5 py-3.5")}>
         <div className="flex items-center gap-3">
           <span className="grid size-9 place-items-center rounded-full bg-status-open-bg text-sm font-extrabold text-status-open">
             {assigneeName.slice(0, 1)}
@@ -55,6 +44,17 @@ export function TicketDetail({
           담당 중
         </Badge>
       </article>
+      <div className="mb-3.5 flex items-start justify-between">
+        <div>
+          <p className="mb-1 font-mono text-[10px] font-medium tracking-[1.3px] text-eyebrow">
+            TICKET {ticket.ticketId}
+          </p>
+          <h2 className="m-0 text-[22px] font-bold tracking-[-0.5px]">{ticket.title}</h2>
+        </div>
+        <Badge tone={statusTone[ticket.status] ?? "neutral"}>
+          {statusLabel[ticket.status]}
+        </Badge>
+      </div>
       <article className={cn(cardClass, "mb-4.5 px-5 py-4.5")}>
         <p className="mb-2.25 text-[11px] font-extrabold text-label">
           고객 문의 · {categoryLabel[ticket.category]}
