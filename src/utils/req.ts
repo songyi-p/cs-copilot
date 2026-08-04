@@ -1,4 +1,5 @@
 import axios from "axios";
+import { signOut } from "next-auth/react";
 import { z } from "zod";
 import {
   aiSuggestionSchema,
@@ -27,6 +28,28 @@ const apiClient = axios.create({
   headers: { "Content-Type": "application/json" },
   timeout: 100_000,
 });
+
+let isRedirectingToLogin = false;
+
+const redirectToLogin = () => {
+  if (typeof window === "undefined" || isRedirectingToLogin) return;
+
+  isRedirectingToLogin = true;
+  void signOut({ redirectTo: "/" }).catch(() => {
+    window.location.replace("/");
+  });
+};
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401) {
+      redirectToLogin();
+    }
+
+    return Promise.reject(error);
+  }
+);
 
 const toRequestError = (error: unknown, fallback: string) => {
   if (axios.isCancel(error)) return error;
@@ -77,6 +100,12 @@ export const getAiSuggestion = async (
       body: JSON.stringify({ ticketId }),
       signal,
     });
+
+    if (response.status === 401) {
+      redirectToLogin();
+      throw new Error("로그인이 필요합니다.");
+    }
+
     if (!response.ok || !response.body) throw new Error("AI 제안을 생성하지 못했습니다.");
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
