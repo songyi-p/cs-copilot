@@ -4,7 +4,7 @@ import type { AiScore, AiSuggestion } from "@/utils/types";
 import { aiActionLabel, aiScoreLabel } from "@/utils/constants";
 import { cn } from "@/utils/lib";
 
-const sectionLabelClass = "mb-2.75 text-[13px] font-extrabold text-label";
+const sectionLabelClass = "mb-2.5 text-xs font-extrabold text-label max-mobile:mb-2.75 max-mobile:text-[13px]";
 const scoreStyles: Record<AiScore, string> = {
   1: "bg-status-escalated-bg text-status-escalated",
   2: "bg-status-escalated-bg text-status-escalated",
@@ -42,14 +42,14 @@ export function AiAssistant({
     : "AI 제안을 기다리는 중입니다.";
 
   return (
-    <aside className="min-h-0 overflow-y-auto border-l border-line bg-white px-6.5 py-7.25 scrollbar-gutter-stable max-dashboard:col-span-full max-dashboard:border-t max-dashboard:border-l-0 max-mobile:px-4 max-mobile:py-5.5">
-      <div className="mb-7">
-        <div className="relative pl-6.25">
-          <span className="absolute top-0.75 left-0 text-[17px] text-ai">✦</span>
+    <aside className="min-h-0 overflow-y-auto border-l border-line bg-white px-5.75 py-6.5 scrollbar-gutter-stable max-dashboard:col-span-full max-dashboard:border-t max-dashboard:border-l-0 max-mobile:px-4 max-mobile:py-5.5">
+      <div className="mb-6.25 max-mobile:mb-7">
+        <div className="relative pl-5.5 max-mobile:pl-6.25">
+          <span className="absolute top-0.75 left-0 text-[15px] text-ai max-mobile:text-[17px]">✦</span>
           <p className="mb-1 font-mono text-[10px] font-medium tracking-[1.3px] text-eyebrow">
             AI COPILOT
           </p>
-          <h2 className="m-0 text-[19px] font-bold tracking-[-0.5px]">처리 제안</h2>
+          <h2 className="m-0 text-[17px] font-bold tracking-[-0.5px] max-mobile:text-[19px]">처리 제안</h2>
         </div>
       </div>
 
@@ -67,7 +67,7 @@ export function AiAssistant({
         </div>
       )}
 
-      <section className="mb-5 border-b border-line pb-5 max-dashboard:max-w-162.5">
+      <section className="mb-4.5 border-b border-line pb-4.5 max-dashboard:max-w-162.5 max-mobile:mb-5 max-mobile:pb-5">
         <div className={cn(sectionLabelClass, "flex items-center justify-between gap-3")}>
           <span>
             답변 초안{" "}
@@ -96,7 +96,7 @@ export function AiAssistant({
         )}
         <div className="relative">
           <textarea
-            className="block min-h-44 w-full resize-y rounded-md border border-[#dce2ea] bg-[#fbfcff] p-3.25 text-xs leading-[1.7] text-[#344052] outline-[#7389e8] select-text disabled:cursor-not-allowed disabled:bg-[#f3f5f8] disabled:text-[#788394]"
+            className="block min-h-40 w-full resize-y rounded-md border border-[#dce2ea] bg-[#fbfcff] p-3 text-[11px] leading-[1.65] text-[#344052] outline-[#7389e8] select-text disabled:cursor-not-allowed disabled:bg-[#f3f5f8] disabled:text-[#788394] max-mobile:min-h-44 max-mobile:p-3.25 max-mobile:text-xs max-mobile:leading-[1.7]"
             value={response}
             onChange={(event) => onDraftChange(event.target.value)}
             aria-busy={status === "loading"}
@@ -124,7 +124,7 @@ export function AiAssistant({
 
       <section
         className={cn(
-          "mb-3.5 rounded-[7px] border p-3.75",
+          "mb-3 rounded-[7px] border p-3.25 max-mobile:mb-3.5 max-mobile:p-3.75",
           suggestion && suggestion.confidenceScore <= 2
             ? "border-[#efcccc] bg-[#fff7f7]"
             : "border-[#d9d5f5] bg-[#f7f5ff]"
@@ -167,7 +167,7 @@ export function AiAssistant({
       </section>
 
       {suggestion?.missingInformation.length ? (
-        <section className="mb-5 rounded-[7px] border border-[#ecdcb7] bg-[#fffbf1] p-3.75">
+        <section className="mb-4.5 rounded-[7px] border border-[#ecdcb7] bg-[#fffbf1] p-3.25 max-mobile:mb-5 max-mobile:p-3.75">
           <div className="mb-2 text-[11px] font-extrabold text-[#8b641d]">추가 확인 정보</div>
           <ul className="m-0 space-y-1 pl-4 text-[11px] leading-[1.55] text-[#74664a]">
             {suggestion.missingInformation.map((information, index) => (
@@ -177,7 +177,7 @@ export function AiAssistant({
         </section>
       ) : null}
 
-      <section className="border-t border-line pt-5 max-dashboard:max-w-162.5">
+      <section className="border-t border-line pt-4.5 max-dashboard:max-w-162.5 max-mobile:pt-5">
         <div className={sectionLabelClass}>정책 근거</div>
         {suggestion?.policyReferences.length ? (
           suggestion.policyReferences.map((reference, index) => (
