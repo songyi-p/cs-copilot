@@ -48,7 +48,7 @@ export function ActionFooter({
             variant="accent"
             className="px-3.25 py-2.25 text-[11px] max-mobile:px-2.5 max-mobile:py-2 max-mobile:text-xs"
             onClick={() => setIsTransferOpen(true)}
-            disabled={!canEdit || isResolved || isPending}
+            disabled={!canEdit || isResolved || isPending || transferTargets.length === 0}
           >
             담당자 이관
           </Button>

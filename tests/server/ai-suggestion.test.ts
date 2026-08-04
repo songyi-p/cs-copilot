@@ -5,7 +5,7 @@ import {
   buildAiContext,
   deriveOrderFacts,
   validateSuggestion,
-} from "@/server/ai-suggestion";
+} from "@/app/api/_server/ai-suggestion";
 import {
   MAX_MISSING_INFO,
   MAX_MISSING_INFO_LEN,
@@ -14,6 +14,7 @@ import {
   MAX_REPLY_LEN,
   MAX_SCORE_REASON_LEN,
   aiOutputSchema,
+  aiReqSchema,
   parseAiOutput,
 } from "@/utils/schemas";
 import type { AiReq } from "@/utils/types";
@@ -36,11 +37,34 @@ test("배송 예정일 경과 일수를 서버 기준일로 계산한다", () =>
   assert.equal(facts.isBeforeShipment, false);
 });
 
+test("유효하지 않은 기준일과 주문 날짜를 명시적으로 거부한다", () => {
+  assert.throws(
+    () => deriveOrderFacts(delayedOrder, new Date("invalid")),
+    /AI 판단 기준일이 올바르지 않습니다/,
+  );
+  assert.throws(
+    () => deriveOrderFacts({ ...delayedOrder, deliveredAt: "invalid" }, new Date("2026-08-04")),
+    /날짜 값이 올바르지 않습니다/,
+  );
+});
+
+test("AI 요청은 달력상 존재하지 않는 주문 날짜를 거부한다", () => {
+  const parsed = aiReqSchema.safeParse({
+    inquiryTitle: "배송 문의",
+    inquiryContent: "배송 일정을 확인해 주세요.",
+    ticketCategory: "DELIVERY_DELAY",
+    order: { ...delayedOrder, deliveryExpectedAt: "2026-02-30" },
+    policies: [],
+  });
+
+  assert.equal(parsed.success, false);
+});
+
 test("결제 완료와 상품 준비 중 상태를 출고 전으로 분류한다", () => {
   for (const orderStatus of ["PAID", "PREPARING"]) {
     const facts = deriveOrderFacts(
       { ...delayedOrder, orderStatus },
-      new Date("2026-07-18T00:00:00Z")
+      new Date("2026-07-18T00:00:00Z"),
     );
     assert.equal(facts.isBeforeShipment, true);
   }
@@ -119,7 +143,7 @@ test("공급자 응답의 문자열 길이와 배열 개수를 업무 스키마 
     confidenceScore: "3",
     confidenceReason: "다".repeat(1_100),
     missingInformation: Array.from({ length: 7 }, (_, index) =>
-      index === 0 ? " " : `${index}-${"라".repeat(350)}`
+      index === 0 ? " " : `${index}-${"라".repeat(350)}`,
     ),
   });
 
@@ -129,10 +153,8 @@ test("공급자 응답의 문자열 길이와 배열 개수를 업무 스키마 
   assert.equal(suggestion.confidenceReason.length, MAX_SCORE_REASON_LEN);
   assert.equal(suggestion.missingInformation.length, MAX_MISSING_INFO);
   assert.equal(
-    suggestion.missingInformation.every(
-      (item) => item.length <= MAX_MISSING_INFO_LEN
-    ),
-    true
+    suggestion.missingInformation.every((item) => item.length <= MAX_MISSING_INFO_LEN),
+    true,
   );
 });
 

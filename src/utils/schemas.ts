@@ -7,6 +7,20 @@ export const MAX_SCORE_REASON_LEN = 90;
 export const MAX_MISSING_INFO = 2;
 export const MAX_MISSING_INFO_LEN = 100;
 
+const isoDateSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD 형식이어야 합니다.")
+  .refine((value) => {
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    return (
+      date.getUTCFullYear() === year &&
+      date.getUTCMonth() === month - 1 &&
+      date.getUTCDate() === day
+    );
+  }, "유효한 날짜여야 합니다.");
+
 export const aiActionSchema = z.enum([
   "REFUND_REVIEW",
   "DELAY_COUPON",
@@ -98,9 +112,9 @@ export const orderContextSchema = z
     orderId: z.string().trim().min(1).max(100),
     productName: z.string().trim().min(1).max(500),
     orderStatus: z.string().trim().min(1).max(100),
-    orderedAt: z.string().trim().min(1).max(100),
-    deliveryExpectedAt: z.string().max(100).nullable(),
-    deliveredAt: z.string().max(100).nullable(),
+    orderedAt: isoDateSchema,
+    deliveryExpectedAt: isoDateSchema.nullable(),
+    deliveredAt: isoDateSchema.nullable(),
     paymentAmount: z.number().finite().nonnegative(),
   })
   .strict();

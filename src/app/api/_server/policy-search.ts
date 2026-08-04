@@ -1,6 +1,17 @@
-import { prisma } from "@/server/prisma";
+import { prisma } from "../_server/prisma";
 import type { PolicySearchResult } from "@/utils/types";
 import { embedText, toVectorLiteral } from "./embedding";
+
+class PolicySearchError extends Error {
+  constructor(
+    message: string,
+    readonly code: "INVALID_INPUT",
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = "PolicySearchError";
+  }
+}
 
 type PolicySearchInput = {
   title: string;
@@ -34,6 +45,20 @@ export async function searchPolicies({
   orderStatus,
   requestId,
 }: PolicySearchInput): Promise<PolicySearchResult[]> {
+  if (
+    typeof title !== "string" ||
+    !title.trim() ||
+    typeof inquiry !== "string" ||
+    !inquiry.trim() ||
+    typeof ticketCategory !== "string" ||
+    !ticketCategory.trim()
+  ) {
+    throw new PolicySearchError(
+      "정책 검색에는 문의 제목, 내용, 카테고리가 모두 필요합니다.",
+      "INVALID_INPUT",
+    );
+  }
+
   const startedAt = performance.now();
   const queryText = `${title} ${inquiry}`;
   const embeddingStartedAt = performance.now();

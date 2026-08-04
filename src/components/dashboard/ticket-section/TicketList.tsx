@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import type { Customer, Ticket } from "@/utils/types";
@@ -10,14 +11,20 @@ export function TicketList({
   customers,
   selectedId,
   onSelect,
-  onPrefetch,
 }: {
   tickets: Ticket[];
   customers: Customer[];
   selectedId: string;
   onSelect: (ticket: Ticket) => void;
-  onPrefetch: (ticket: Ticket) => void;
 }) {
+  const customerById = useMemo(() => {
+    const customerMap = new Map<string, Customer>();
+    for (const customer of customers) {
+      customerMap.set(customer.customerId, customer);
+    }
+    return customerMap;
+  }, [customers]);
+
   return (
     <aside className="flex min-h-0 flex-col overflow-y-auto border-r border-line bg-white scrollbar-gutter-stable max-mobile:border-r-0">
       <div className="flex items-start justify-between px-4.5 pt-5.5 pb-3.5 max-mobile:px-5 max-mobile:pt-6 max-mobile:pb-4">
@@ -38,7 +45,7 @@ export function TicketList({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto max-mobile:flex max-mobile:overflow-auto">
         {tickets.map((ticket) => {
-          const customer = customers.find((item) => item.customerId === ticket.customerId)!;
+          const customer = customerById.get(ticket.customerId);
           return (
             <button
               className={cn(
@@ -46,12 +53,12 @@ export function TicketList({
                 ticket.ticketId === selectedId && "border-l-3 border-l-brand bg-[#f0f3ff] pl-3.75 max-mobile:pl-4.25"
               )}
               onClick={() => onSelect(ticket)}
-              onPointerEnter={() => onPrefetch(ticket)}
-              onFocus={() => onPrefetch(ticket)}
               key={ticket.ticketId}
             >
               <div className="flex items-center justify-between">
-                <strong className="text-xs max-mobile:text-[13px]">{customer.name}</strong>
+                <strong className="text-xs max-mobile:text-[13px]">
+                  {customer?.name ?? "고객 정보 없음"}
+                </strong>
                 <time className="text-[9px] text-timestamp max-mobile:text-[10px]">{formatDate(ticket.createdAt)}</time>
               </div>
               <p className="my-1.5 overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-semibold leading-5.5 max-mobile:my-1.75 max-mobile:text-xs max-mobile:leading-6">
