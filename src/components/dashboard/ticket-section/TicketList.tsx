@@ -36,7 +36,7 @@ export function TicketList({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto max-mobile:flex max-mobile:overflow-auto">
         {tickets.map((ticket) => {
-          const customer = customers.find((item) => item.customerId === ticket.customerId)!;
+          const customer = customers.find((item) => item.customerId === ticket.customerId);
           return (
             <button
               className={cn(
@@ -47,7 +47,9 @@ export function TicketList({
               key={ticket.ticketId}
             >
               <div className="flex items-center justify-between">
-                <strong className="text-xs max-mobile:text-[13px]">{customer.name}</strong>
+                <strong className="text-xs max-mobile:text-[13px]">
+                  {customer?.name ?? "고객 정보 없음"}
+                </strong>
                 <time className="text-[9px] text-timestamp max-mobile:text-[10px]">{formatDate(ticket.createdAt)}</time>
               </div>
               <p className="my-1.5 overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-semibold leading-5.5 max-mobile:my-1.75 max-mobile:text-xs max-mobile:leading-6">

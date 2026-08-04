@@ -11,18 +11,20 @@ export type CurrentAgent = {
 const getSessionAgent = async (): Promise<CurrentAgent> => {
   const session = await auth();
 
-  if (!session?.user.agentId) {
+  const user = session?.user;
+  const agentId = user?.agentId;
+  if (typeof agentId !== "string" || !agentId.trim() || agentId !== agentId.trim()) {
     throw new ServerError("로그인이 필요합니다.", 401, "UNAUTHORIZED");
   }
 
-  const role = session.user.role;
+  const role = user?.role;
   if (role !== "AGENT" && role !== "ADMIN") {
     throw new ServerError("로그인 정보가 올바르지 않습니다.", 401, "UNAUTHORIZED");
   }
 
   return {
-    agentId: session.user.agentId,
-    name: session.user.name ?? "",
+    agentId,
+    name: user?.name ?? "",
     role,
   };
 };

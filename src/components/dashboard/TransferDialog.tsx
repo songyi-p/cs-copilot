@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/common/Button";
 import { Dialog } from "@/components/common/Dialog";
 import type { Agent } from "@/utils/types";
@@ -17,6 +17,15 @@ export function TransferDialog({
   const [agentId, setAgentId] = useState(agents[0]?.agentId ?? "");
   const [note, setNote] = useState("");
 
+  useEffect(() => {
+    if (!open) return;
+    setAgentId((currentId) =>
+      agents.some((agent) => agent.agentId === currentId)
+        ? currentId
+        : agents[0]?.agentId ?? "",
+    );
+  }, [agents, open]);
+
   const submit = () => {
     if (!agentId) return;
     onTransfer(agentId, note.trim());
@@ -32,7 +41,7 @@ export function TransferDialog({
       footer={
         <>
           <Button onClick={onCancel}>취소</Button>
-          <Button variant="primary" onClick={submit}>
+          <Button variant="primary" onClick={submit} disabled={!agentId}>
             이관
           </Button>
         </>
@@ -44,6 +53,7 @@ export function TransferDialog({
           className="mt-2 w-full rounded-md border border-[#dbe1e9] bg-white px-3 py-2.5 text-xs text-ink"
           value={agentId}
           onChange={(event) => setAgentId(event.target.value)}
+          disabled={agents.length === 0}
         >
           {agents.map((agent) => (
             <option value={agent.agentId} key={agent.agentId}>

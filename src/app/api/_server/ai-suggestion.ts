@@ -38,7 +38,17 @@ confidenceScore: 1=적용 정책이 없거나 상충하고 핵심 사실도 부�
 const MS_PER_DAY = 24 * 60 * 60 * 1_000;
 
 const startOfUtcDay = (value: string | Date) => {
+  if (
+    (typeof value !== "string" && !(value instanceof Date)) ||
+    (typeof value === "string" && !value.trim())
+  ) {
+    throw new RangeError(`날짜 값이 올바르지 않습니다: ${String(value)}`);
+  }
+
   const date = typeof value === "string" ? new Date(`${value.slice(0, 10)}T00:00:00Z`) : value;
+  if (Number.isNaN(date.getTime())) {
+    throw new RangeError(`날짜 값이 올바르지 않습니다: ${String(value)}`);
+  }
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 };
 
@@ -48,17 +58,26 @@ const elapsedCalendarDays = (from: string, to: Date) =>
 export const deriveOrderFacts = (
   order: OrderContext,
   evaluatedAt = new Date()
-): OrderFacts => ({
-  ...order,
-  evaluatedAt: evaluatedAt.toISOString(),
-  daysPastDeliveryExpected: order.deliveryExpectedAt
-    ? elapsedCalendarDays(order.deliveryExpectedAt, evaluatedAt)
-    : null,
-  daysSinceDelivered: order.deliveredAt
-    ? elapsedCalendarDays(order.deliveredAt, evaluatedAt)
-    : null,
-  isBeforeShipment: order.orderStatus === "PAID" || order.orderStatus === "PREPARING",
-});
+): OrderFacts => {
+  if (!order || typeof order !== "object") {
+    throw new TypeError("주문 정보가 올바르지 않습니다.");
+  }
+  if (!(evaluatedAt instanceof Date) || Number.isNaN(evaluatedAt.getTime())) {
+    throw new RangeError("AI 판단 기준일이 올바르지 않습니다.");
+  }
+
+  return {
+    ...order,
+    evaluatedAt: evaluatedAt.toISOString(),
+    daysPastDeliveryExpected: order.deliveryExpectedAt
+      ? elapsedCalendarDays(order.deliveryExpectedAt, evaluatedAt)
+      : null,
+    daysSinceDelivered: order.deliveredAt
+      ? elapsedCalendarDays(order.deliveredAt, evaluatedAt)
+      : null,
+    isBeforeShipment: order.orderStatus === "PAID" || order.orderStatus === "PREPARING",
+  };
+};
 
 export const buildAiContext = (
   req: AiReq,
@@ -95,6 +114,7 @@ class AiSuggestionError extends Error {
     readonly upstreamStatus?: number
   ) {
     super(message);
+    this.name = "AiSuggestionError";
   }
 }
 
@@ -262,14 +282,17 @@ export const streamAiSuggestion = async (
     const abortStream = () => stream.abort();
     if (signal?.aborted) abortStream();
     else signal?.addEventListener("abort", abortStream, { once: true });
-    stream.on("response.output_text.delta", (event) => onTextDelta(event.delta));
+    let streamCompleted = false;
     try {
+      stream.on("response.output_text.delta", (event) => onTextDelta(event.delta));
       const response = await stream.finalResponse();
+      streamCompleted = true;
       if (!response.output_parsed) throw new AiSuggestionError("The AI returned no parsed output.", "INVALID_RESPONSE", "EMPTY_OUTPUT");
       const suggestion = validateSuggestion(parseAiOutput(response.output_parsed), req.policies);
       console.info("[ai-suggestion] stream-completed", { requestId, durationMs: Date.now() - startedAt, model, inputTokens: response.usage?.input_tokens, outputTokens: response.usage?.output_tokens });
       return suggestion;
     } finally {
+      if (!streamCompleted) stream.abort();
       signal?.removeEventListener("abort", abortStream);
     }
   } catch (error: unknown) {

@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   let ticketId: string;
   try {
     ticketId = z
-      .object({ ticketId: z.string().min(1).max(100) })
+      .object({ ticketId: z.string().trim().min(1).max(100) })
       .strict()
       .parse(body).ticketId;
   } catch {

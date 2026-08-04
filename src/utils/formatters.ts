@@ -1,11 +1,40 @@
-export function formatDate(value: string | null) {
+const hasValidDateParts = (year: string, month: string, day: string) => {
+  const yearValue = Number(year);
+  const monthValue = Number(month);
+  const dayValue = Number(day);
+  const date = new Date(Date.UTC(yearValue, monthValue - 1, dayValue));
+
+  return (
+    date.getUTCFullYear() === yearValue &&
+    date.getUTCMonth() === monthValue - 1 &&
+    date.getUTCDate() === dayValue
+  );
+};
+
+export function formatDate(value: string | null | undefined) {
   if (!value) return "-";
-  const [, month, day] = value.slice(0, 10).split("-");
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (!match) return "-";
+
+  const [, year, month, day] = match;
+  if (!hasValidDateParts(year, month, day)) return "-";
+
   return `${Number(month)}월 ${Number(day)}일`;
 }
 
-export function formatDateTime(value: string) {
-  const [date, time] = value.split("T");
-  const [year, month, day] = date.split("-");
-  return `${year}. ${Number(month)}. ${Number(day)}. ${time.slice(0, 5)}`;
+export function formatDateTime(value: string | null | undefined) {
+  if (!value) return "-";
+  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);
+  if (!match) return "-";
+
+  const [, year, month, day, hour, minute] = match;
+  if (
+    !hasValidDateParts(year, month, day) ||
+    Number(hour) > 23 ||
+    Number(minute) > 59
+  ) {
+    return "-";
+  }
+
+  return `${year}. ${Number(month)}. ${Number(day)}. ${hour}:${minute}`;
 }

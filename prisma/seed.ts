@@ -25,6 +25,13 @@ const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString }),
 });
 
+class SeedDataError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "SeedDataError";
+  }
+}
+
 const demoUser = {
   id: "user-demo-yoon",
   name: "윤서연",
@@ -58,15 +65,28 @@ const agents = [
   },
 ];
 
-const toDate = (value: string | null) => (value ? new Date(`${value}T00:00:00.000Z`) : null);
+const parseRequiredDate = (value: unknown, field: string) => {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new SeedDataError(`${field} 날짜가 비어 있습니다.`);
+  }
+
+  const date = new Date(value.includes("T") ? value : `${value}T00:00:00.000Z`);
+  if (Number.isNaN(date.getTime())) {
+    throw new SeedDataError(`${field} 날짜가 올바르지 않습니다: ${value}`);
+  }
+  return date;
+};
+
+const parseOptionalDate = (value: unknown, field: string) =>
+  value === null || value === undefined ? null : parseRequiredDate(value, field);
 
 const parseEnum = <T extends Record<string, string>>(
   values: T,
-  value: string,
+  value: unknown,
   field: string,
 ): T[keyof T] => {
-  if (!(value in values)) {
-    throw new Error(`${field} 값이 올바르지 않습니다: ${value}`);
+  if (typeof value !== "string" || !(value in values)) {
+    throw new SeedDataError(`${field} 값이 올바르지 않습니다: ${String(value)}`);
   }
   return values[value as keyof T];
 };
@@ -102,9 +122,12 @@ async function seed() {
     const values = {
       ...order,
       orderStatus: parseEnum(OrderStatus, order.orderStatus, "Order.orderStatus"),
-      orderedAt: toDate(order.orderedAt)!,
-      deliveryExpectedAt: toDate(order.deliveryExpectedAt),
-      deliveredAt: toDate(order.deliveredAt),
+      orderedAt: parseRequiredDate(order.orderedAt, "Order.orderedAt"),
+      deliveryExpectedAt: parseOptionalDate(
+        order.deliveryExpectedAt,
+        "Order.deliveryExpectedAt",
+      ),
+      deliveredAt: parseOptionalDate(order.deliveredAt, "Order.deliveredAt"),
     };
     await prisma.order.upsert({
       where: { orderId: order.orderId },
@@ -119,7 +142,7 @@ async function seed() {
       assigneeId: ticket.ticketId === "TKT-1004" ? "agent-lee" : "agent-yoon",
       category: parseEnum(TicketCategory, ticket.category, "Ticket.category"),
       status: parseEnum(TicketStatus, ticket.status, "Ticket.status"),
-      createdAt: new Date(ticket.createdAt),
+      createdAt: parseRequiredDate(ticket.createdAt, "Ticket.createdAt"),
     };
     await prisma.ticket.upsert({
       where: { ticketId: ticket.ticketId },
@@ -141,13 +164,13 @@ async function seed() {
         ...history,
         aiDecision,
         eventType,
-        createdAt: new Date(history.createdAt),
+        createdAt: parseRequiredDate(history.createdAt, "ActionHistory.createdAt"),
       },
       create: {
         ...history,
         aiDecision,
         eventType,
-        createdAt: new Date(history.createdAt),
+        createdAt: parseRequiredDate(history.createdAt, "ActionHistory.createdAt"),
       },
     });
   }
@@ -167,6 +190,16 @@ seed()
       `Seeded ${customerData.length} customers, ${orderData.length} orders, ${ticketData.length} tickets, ${actionHistoryData.length} histories.`,
     );
   })
+  .catch((error: unknown) => {
+    const message = error instanceof Error ? error.message : "알 수 없는 시드 오류가 발생했습니다.";
+    console.error(`[db:seed] ${message}`);
+    process.exitCode = 1;
+  })
   .finally(async () => {
-    await prisma.$disconnect();
+    try {
+      await prisma.$disconnect();
+    } catch (error) {
+      console.error("[db:seed] Prisma 연결을 종료하지 못했습니다.", error);
+      process.exitCode = 1;
+    }
   });

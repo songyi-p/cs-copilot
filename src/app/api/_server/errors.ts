@@ -5,10 +5,25 @@ export class ServerError extends Error {
   constructor(
     message: string,
     readonly status: number,
-    readonly code: string
+    readonly code: string,
+    options?: ErrorOptions,
   ) {
-    super(message);
+    super(message, options);
+    this.name = "ServerError";
   }
+}
+
+export function parseRouteId(value: unknown, label = "식별자"): string {
+  if (
+    typeof value !== "string" ||
+    !value.trim() ||
+    value !== value.trim() ||
+    value.length > 100
+  ) {
+    throw new ServerError(`${label}가 올바르지 않습니다.`, 400, "INVALID_PATH_PARAMETER");
+  }
+
+  return value;
 }
 
 export async function parseRequest<T>(request: Request, schema: ZodType<T>): Promise<T> {
@@ -16,15 +31,19 @@ export async function parseRequest<T>(request: Request, schema: ZodType<T>): Pro
 
   try {
     body = await request.json();
-  } catch {
-    throw new ServerError("요청 본문이 올바른 JSON이 아닙니다.", 400, "INVALID_JSON");
+  } catch (error) {
+    throw new ServerError("요청 본문이 올바른 JSON이 아닙니다.", 400, "INVALID_JSON", {
+      cause: error,
+    });
   }
 
   try {
     return schema.parse(body);
   } catch (error) {
     if (error instanceof ZodError) {
-      throw new ServerError("요청 데이터가 올바르지 않습니다.", 400, "INVALID_INPUT");
+      throw new ServerError("요청 데이터가 올바르지 않습니다.", 400, "INVALID_INPUT", {
+        cause: error,
+      });
     }
     throw error;
   }

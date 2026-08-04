@@ -36,6 +36,17 @@ test("배송 예정일 경과 일수를 서버 기준일로 계산한다", () =>
   assert.equal(facts.isBeforeShipment, false);
 });
 
+test("유효하지 않은 기준일과 주문 날짜를 명시적으로 거부한다", () => {
+  assert.throws(
+    () => deriveOrderFacts(delayedOrder, new Date("invalid")),
+    /AI 판단 기준일이 올바르지 않습니다/,
+  );
+  assert.throws(
+    () => deriveOrderFacts({ ...delayedOrder, deliveredAt: "invalid" }, new Date("2026-08-04")),
+    /날짜 값이 올바르지 않습니다/,
+  );
+});
+
 test("결제 완료와 상품 준비 중 상태를 출고 전으로 분류한다", () => {
   for (const orderStatus of ["PAID", "PREPARING"]) {
     const facts = deriveOrderFacts(
