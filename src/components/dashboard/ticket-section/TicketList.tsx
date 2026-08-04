@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import type { Customer, Ticket } from "@/utils/types";
@@ -16,6 +17,14 @@ export function TicketList({
   selectedId: string;
   onSelect: (ticket: Ticket) => void;
 }) {
+  const customerById = useMemo(() => {
+    const customerMap = new Map<string, Customer>();
+    for (const customer of customers) {
+      customerMap.set(customer.customerId, customer);
+    }
+    return customerMap;
+  }, [customers]);
+
   return (
     <aside className="flex min-h-0 flex-col overflow-y-auto border-r border-line bg-white scrollbar-gutter-stable max-mobile:border-r-0">
       <div className="flex items-start justify-between px-4.5 pt-5.5 pb-3.5 max-mobile:px-5 max-mobile:pt-6 max-mobile:pb-4">
@@ -36,7 +45,7 @@ export function TicketList({
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto max-mobile:flex max-mobile:overflow-auto">
         {tickets.map((ticket) => {
-          const customer = customers.find((item) => item.customerId === ticket.customerId);
+          const customer = customerById.get(ticket.customerId);
           return (
             <button
               className={cn(
