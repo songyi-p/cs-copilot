@@ -11,9 +11,9 @@ import { formatDate, formatDateTime } from "@/utils/formatters";
 import { cn } from "@/utils/lib";
 
 const cardClass = "rounded-lg border border-line bg-white";
-const detailRowClass = "flex justify-between py-1.75";
-const termClass = "text-term";
-const descriptionClass = "m-0 max-w-3/5 text-right font-semibold";
+const detailRowClass = "flex justify-between py-1.5 max-mobile:py-1.75";
+const termClass = "text-xs text-term max-mobile:text-[13px]";
+const descriptionClass = "m-0 max-w-3/5 text-right text-xs font-semibold max-mobile:text-[13px]";
 
 export function TicketDetail({
   ticket,
@@ -29,44 +29,45 @@ export function TicketDetail({
   assigneeName: string;
 }) {
   return (
-    <section className="mx-auto min-h-0 w-full max-w-215 overflow-y-auto px-8.5 pt-5.5 pb-9.5 max-mobile:px-4 max-mobile:py-5.5">
-      <div className="mb-5.5 flex items-start justify-between">
-        <div>
-          <p className="mb-1 font-mono text-[10px] font-medium tracking-[1.3px] text-eyebrow">
-            TICKET {ticket.ticketId}
-          </p>
-          <h2 className="m-0 text-[22px] font-bold tracking-[-0.5px]">{ticket.title}</h2>
-        </div>
-        <Badge tone={statusTone[ticket.status] ?? "neutral"}>
-          {statusLabel[ticket.status]}
-        </Badge>
-      </div>
-      <article className={cn(cardClass, "mb-3.5 flex items-center justify-between px-5 py-3.5")}>
-        <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-status-open-bg text-sm font-extrabold text-status-open">
+    <section className="min-h-0 w-full overflow-y-auto">
+      <div className="mx-auto w-full max-w-193.5 px-7.5 pt-5 pb-8.5 max-mobile:max-w-215 max-mobile:px-4 max-mobile:py-5.5">
+      <article className={cn(cardClass, "mb-5 flex items-center justify-between px-4.5 py-3.25 max-mobile:mb-5.5 max-mobile:px-5 max-mobile:py-3.5")}>
+        <div className="flex items-center gap-2.75 max-mobile:gap-3">
+          <span className="grid size-8 place-items-center rounded-full bg-status-open-bg text-[13px] font-extrabold text-status-open max-mobile:size-9 max-mobile:text-sm">
             {assigneeName.slice(0, 1)}
           </span>
           <div>
-            <p className="mb-0.5 text-[10px] font-bold text-label">현재 담당자</p>
-            <strong className="text-[13px]">{assigneeName}</strong>
+            <p className="mb-0.5 text-[9px] font-bold text-label max-mobile:text-[10px]">현재 담당자</p>
+            <strong className="text-xs max-mobile:text-[13px]">{assigneeName}</strong>
           </div>
         </div>
         <Badge tone="success" className="px-2 py-1">
           담당 중
         </Badge>
       </article>
-      <article className={cn(cardClass, "mb-4.5 px-5 py-4.5")}>
-        <p className="mb-2.25 text-[11px] font-extrabold text-label">
+      <div className="mb-3 flex items-start justify-between max-mobile:mb-3.5">
+        <div>
+          <p className="mb-1 font-mono text-[10px] font-medium tracking-[1.3px] text-eyebrow">
+            TICKET {ticket.ticketId}
+          </p>
+          <h2 className="m-0 text-xl font-bold tracking-[-0.5px] max-mobile:text-[22px]">{ticket.title}</h2>
+        </div>
+        <Badge tone={statusTone[ticket.status] ?? "neutral"}>
+          {statusLabel[ticket.status]}
+        </Badge>
+      </div>
+      <article className={cn(cardClass, "mb-4 px-4.5 py-4 max-mobile:mb-4.5 max-mobile:px-5 max-mobile:py-4.5")}>
+        <p className="mb-2 text-[10px] font-extrabold text-label max-mobile:mb-2.25 max-mobile:text-[11px]">
           고객 문의 · {categoryLabel[ticket.category]}
         </p>
-        <p className="mb-2.75 whitespace-pre-wrap text-[14px] font-medium leading-[1.75]">
+        <p className="mb-2.5 whitespace-pre-wrap text-[13px] font-medium leading-[1.7] max-mobile:mb-2.75 max-mobile:text-[14px] max-mobile:leading-[1.75]">
           {ticket.inquiry}
         </p>
         <p className="m-0 text-[10px] text-timestamp">{formatDateTime(ticket.createdAt)}</p>
       </article>
-      <div className="mb-3.5 grid grid-cols-2 gap-3.5 max-mobile:grid-cols-1">
-        <article className={cn(cardClass, "p-4.5")}>
-          <div className="mb-4.25 text-[13px] font-extrabold">
+      <div className="mb-3 grid grid-cols-2 gap-3 max-mobile:mb-3.5 max-mobile:grid-cols-1 max-mobile:gap-3.5">
+        <article className={cn(cardClass, "p-4 max-mobile:p-4.5")}>
+          <div className="mb-3.75 text-xs font-extrabold max-mobile:mb-4.25 max-mobile:text-[13px]">
             <span className="mr-1.75 text-info-accent">◉</span> 고객 정보
           </div>
           <dl>
@@ -92,8 +93,8 @@ export function TicketDetail({
             </div>
           </dl>
         </article>
-        <article className={cn(cardClass, "p-4.5")}>
-          <div className="mb-4.25 text-[13px] font-extrabold">
+        <article className={cn(cardClass, "p-4 max-mobile:p-4.5")}>
+          <div className="mb-3.75 text-xs font-extrabold max-mobile:mb-4.25 max-mobile:text-[13px]">
             <span className="mr-1.75 text-info-accent">▣</span> 주문 정보
           </div>
           {order ? (
@@ -122,8 +123,8 @@ export function TicketDetail({
           )}
         </article>
       </div>
-      <article className={cn(cardClass, "p-4.5")}>
-        <div className="mb-4.25 text-[13px] font-extrabold">
+      <article className={cn(cardClass, "p-4 max-mobile:p-4.5")}>
+        <div className="mb-3.75 text-xs font-extrabold max-mobile:mb-4.25 max-mobile:text-[13px]">
           <span className="mr-1.75 text-info-accent">⌁</span> 배송 정보
         </div>
         {order ? (
@@ -147,8 +148,8 @@ export function TicketDetail({
           <p className="m-0 text-xs text-faint">배송 정보가 없습니다.</p>
         )}
       </article>
-      <article className={cn(cardClass, "mt-3.5 p-4.5")}>
-        <div className="mb-4.25 flex items-center justify-between text-[13px] font-extrabold">
+      <article className={cn(cardClass, "mt-3 p-4 max-mobile:mt-3.5 max-mobile:p-4.5")}>
+        <div className="mb-3.75 flex items-center justify-between text-xs font-extrabold max-mobile:mb-4.25 max-mobile:text-[13px]">
           <span>
             <span className="mr-1.75 text-info-accent">✓</span> 처리 이력
           </span>
@@ -190,6 +191,7 @@ export function TicketDetail({
           <p className="m-0 text-xs text-faint">아직 등록된 처리 이력이 없습니다.</p>
         )}
       </article>
+      </div>
     </section>
   );
 }

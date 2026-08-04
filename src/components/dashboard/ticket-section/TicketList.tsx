@@ -20,20 +20,20 @@ export function TicketList({
 }) {
   return (
     <aside className="flex min-h-0 flex-col overflow-y-auto border-r border-line bg-white scrollbar-gutter-stable max-mobile:border-r-0">
-      <div className="flex items-start justify-between px-5 pt-6 pb-4">
+      <div className="flex items-start justify-between px-4.5 pt-5.5 pb-3.5 max-mobile:px-5 max-mobile:pt-6 max-mobile:pb-4">
         <div>
           <p className="mb-1 font-mono text-[10px] font-medium tracking-[1.3px] text-eyebrow">
             INBOX
           </p>
-          <h1 className="m-0 text-[19px] font-bold tracking-[-0.5px]">
-            문의 목록 <span className="align-middle text-xs text-[#98a3b5]">{tickets.length}</span>
+          <h1 className="m-0 text-[17px] font-bold tracking-[-0.5px] max-mobile:text-[19px]">
+            문의 목록 <span className="align-middle text-[11px] text-[#98a3b5] max-mobile:text-xs">{tickets.length}</span>
           </h1>
         </div>
         <Button variant="ghost" size="icon" aria-label="필터">
           ☷
         </Button>
       </div>
-      <div className="mx-4 mb-3.25 h-8.75 rounded-md bg-canvas px-2.75 py-2 text-xs text-[#a0aabb]">
+      <div className="mx-3.5 mb-3 h-8 rounded-md bg-canvas px-2.5 py-1.75 text-[11px] text-[#a0aabb] max-mobile:mx-4 max-mobile:mb-3.25 max-mobile:h-8.75 max-mobile:px-2.75 max-mobile:py-2 max-mobile:text-xs">
         ⌕ <span className="pl-1.5">문의 검색</span>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto max-mobile:flex max-mobile:overflow-auto">
@@ -42,8 +42,8 @@ export function TicketList({
           return (
             <button
               className={cn(
-                "w-full border-0 border-t border-[#f0f2f5] bg-white px-5 pt-3.5 pb-3.25 text-left text-inherit max-mobile:min-w-57.5 max-mobile:border-b max-mobile:border-b-line",
-                ticket.ticketId === selectedId && "border-l-3 border-l-brand bg-[#f0f3ff] pl-4.25"
+                "w-full border-0 border-t border-[#f0f2f5] bg-white px-4.5 pt-3 pb-2.75 text-left text-inherit max-mobile:min-w-57.5 max-mobile:border-b max-mobile:border-b-line max-mobile:px-5 max-mobile:pt-3.5 max-mobile:pb-3.25",
+                ticket.ticketId === selectedId && "border-l-3 border-l-brand bg-[#f0f3ff] pl-3.75 max-mobile:pl-4.25"
               )}
               onClick={() => onSelect(ticket)}
               onPointerEnter={() => onPrefetch(ticket)}
@@ -51,13 +51,13 @@ export function TicketList({
               key={ticket.ticketId}
             >
               <div className="flex items-center justify-between">
-                <strong className="text-[13px]">{customer.name}</strong>
-                <time className="text-[10px] text-timestamp">{formatDate(ticket.createdAt)}</time>
+                <strong className="text-xs max-mobile:text-[13px]">{customer.name}</strong>
+                <time className="text-[9px] text-timestamp max-mobile:text-[10px]">{formatDate(ticket.createdAt)}</time>
               </div>
-              <p className="my-1.75 overflow-hidden text-ellipsis whitespace-nowrap text-xs font-semibold leading-6">
+              <p className="my-1.5 overflow-hidden text-ellipsis whitespace-nowrap text-[11px] font-semibold leading-5.5 max-mobile:my-1.75 max-mobile:text-xs max-mobile:leading-6">
                 {ticket.title}
               </p>
-              <div className="flex items-center gap-1.75 text-[10px] text-[#8490a0]">
+              <div className="flex items-center gap-1.5 text-[9px] text-[#8490a0] max-mobile:gap-1.75 max-mobile:text-[10px]">
                 <Badge tone={statusTone[ticket.status] ?? "neutral"}>
                   {statusLabel[ticket.status]}
                 </Badge>

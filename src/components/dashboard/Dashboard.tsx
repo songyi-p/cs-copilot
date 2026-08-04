@@ -86,7 +86,7 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
   return (
     <main className="h-dvh overflow-hidden select-none max-mobile:h-auto max-mobile:min-h-dvh max-mobile:overflow-visible">
       <AppHeader agent={currentAgent} />
-      <section className="relative grid h-[calc(100dvh-136px)] grid-cols-[310px_minmax(430px,1fr)_390px] overflow-hidden max-dashboard:grid-cols-[270px_1fr] max-mobile:block max-mobile:h-auto max-mobile:overflow-visible">
+      <section className="relative grid h-[calc(100dvh-123px)] grid-cols-[280px_minmax(390px,1fr)_350px] overflow-hidden max-dashboard:grid-cols-[250px_1fr] max-mobile:block max-mobile:h-auto max-mobile:overflow-visible">
         <TicketList
           tickets={desk.tickets}
           customers={desk.customers}
