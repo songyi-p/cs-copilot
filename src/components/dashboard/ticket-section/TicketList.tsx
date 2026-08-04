@@ -10,13 +10,11 @@ export function TicketList({
   customers,
   selectedId,
   onSelect,
-  onPrefetch,
 }: {
   tickets: Ticket[];
   customers: Customer[];
   selectedId: string;
   onSelect: (ticket: Ticket) => void;
-  onPrefetch: (ticket: Ticket) => void;
 }) {
   return (
     <aside className="flex min-h-0 flex-col overflow-y-auto border-r border-line bg-white scrollbar-gutter-stable max-mobile:border-r-0">
@@ -46,8 +44,6 @@ export function TicketList({
                 ticket.ticketId === selectedId && "border-l-3 border-l-brand bg-[#f0f3ff] pl-3.75 max-mobile:pl-4.25"
               )}
               onClick={() => onSelect(ticket)}
-              onPointerEnter={() => onPrefetch(ticket)}
-              onFocus={() => onPrefetch(ticket)}
               key={ticket.ticketId}
             >
               <div className="flex items-center justify-between">
