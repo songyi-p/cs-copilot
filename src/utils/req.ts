@@ -24,6 +24,14 @@ const errorResponseSchema = z.object({
   code: z.string().optional(),
 });
 
+const aiStreamEventSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("draft_delta"), delta: z.string() }),
+  z.object({ type: z.literal("result"), suggestion: z.unknown() }),
+  z.object({ type: z.literal("error"), message: z.string().trim().min(1) }),
+]);
+
+type AiStreamEvent = z.infer<typeof aiStreamEventSchema>;
+
 const assertTicketId: (value: unknown) => asserts value is string = (value) => {
   if (
     typeof value !== "string" ||
@@ -77,9 +85,14 @@ const toRequestError = (error: unknown, fallback: string) => {
   if (axios.isCancel(error)) return error;
   if (axios.isAxiosError(error)) {
     const parsedError = errorResponseSchema.safeParse(error.response?.data);
+    const message = parsedError.success ? parsedError.data.error : fallback;
+    const code = parsedError.success
+      ? parsedError.data.code ?? "REQUEST_FAILED"
+      : "REQUEST_FAILED";
+
     return new RequestError(
-      parsedError.success ? parsedError.data.error : fallback,
-      parsedError.success ? parsedError.data.code ?? "REQUEST_FAILED" : "REQUEST_FAILED",
+      message,
+      code,
       { cause: error },
     );
   }
@@ -115,6 +128,100 @@ export const buildAiReq = (
   })),
 });
 
+const parseAiStreamEvent = (line: string): AiStreamEvent => {
+  let event: unknown;
+  try {
+    event = JSON.parse(line);
+  } catch (error) {
+    throw new RequestError(
+      "AI 제안 스트림의 JSON 형식이 올바르지 않습니다.",
+      "INVALID_STREAM_JSON",
+      { cause: error },
+    );
+  }
+
+  const parsedEvent = aiStreamEventSchema.safeParse(event);
+  if (!parsedEvent.success) {
+    throw new RequestError(
+      "AI 제안 스트림 이벤트 형식이 올바르지 않습니다.",
+      "INVALID_STREAM_EVENT",
+    );
+  }
+  return parsedEvent.data;
+};
+
+const consumeAiStreamLine = (
+  line: string,
+  onTextDelta?: (delta: string) => void,
+): AiSuggestion | undefined => {
+  if (!line.trim()) return undefined;
+
+  const event = parseAiStreamEvent(line);
+  if (event.type === "draft_delta") {
+    if (event.delta) onTextDelta?.(event.delta);
+    return undefined;
+  }
+  if (event.type === "result") {
+    return aiSuggestionSchema.parse(event.suggestion);
+  }
+
+  throw new RequestError(event.message, "AI_STREAM_ERROR");
+};
+
+const readAiSuggestionStream = async (
+  body: ReadableStream<Uint8Array>,
+  onTextDelta?: (delta: string) => void,
+): Promise<AiSuggestion> => {
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let suggestion: AiSuggestion | undefined;
+  let streamCompleted = false;
+  let streamError: unknown;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+
+      for (const line of lines) {
+        suggestion = consumeAiStreamLine(line, onTextDelta) ?? suggestion;
+      }
+      if (!done) continue;
+
+      suggestion = consumeAiStreamLine(buffer, onTextDelta) ?? suggestion;
+      streamCompleted = true;
+      break;
+    }
+
+    if (!suggestion) {
+      throw new RequestError("AI 제안 결과 이벤트가 없습니다.", "MISSING_RESULT_EVENT");
+    }
+    return suggestion;
+  } catch (error) {
+    streamError = error;
+    throw error;
+  } finally {
+    if (!streamCompleted) {
+      try {
+        await reader.cancel();
+      } catch (cancelError) {
+        if (!streamError) {
+          throw new RequestError(
+            "AI 제안 스트림을 정리하지 못했습니다.",
+            "STREAM_CLEANUP_FAILED",
+            { cause: cancelError },
+          );
+        }
+        console.warn("[ai-suggestion] response stream cleanup failed", cancelError);
+      }
+    }
+    reader.releaseLock();
+  }
+};
+
 export const getAiSuggestion = async (
   ticketId: string,
   signal?: AbortSignal,
@@ -144,81 +251,7 @@ export const getAiSuggestion = async (
     if (!response.body) {
       throw new RequestError("AI 제안 응답 본문이 없습니다.", "EMPTY_RESPONSE_BODY");
     }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let suggestion: AiSuggestion | undefined;
-    let streamCompleted = false;
-    let streamError: unknown;
-    const consumeLine = (line: string) => {
-      if (!line.trim()) return;
-
-      let event: unknown;
-      try {
-        event = JSON.parse(line);
-      } catch (error) {
-        throw new RequestError("AI 제안 스트림의 JSON 형식이 올바르지 않습니다.", "INVALID_STREAM_JSON", {
-          cause: error,
-        });
-      }
-
-      const parsedEvent = z
-        .discriminatedUnion("type", [
-          z.object({ type: z.literal("draft_delta"), delta: z.string() }),
-          z.object({ type: z.literal("result"), suggestion: z.unknown() }),
-          z.object({ type: z.literal("error"), message: z.string().trim().min(1) }),
-        ])
-        .safeParse(event);
-      if (!parsedEvent.success) {
-        throw new RequestError("AI 제안 스트림 이벤트 형식이 올바르지 않습니다.", "INVALID_STREAM_EVENT");
-      }
-
-      if (parsedEvent.data.type === "draft_delta" && parsedEvent.data.delta) {
-        onTextDelta?.(parsedEvent.data.delta);
-      } else if (parsedEvent.data.type === "result") {
-        suggestion = aiSuggestionSchema.parse(parsedEvent.data.suggestion);
-      } else if (parsedEvent.data.type === "error") {
-        throw new RequestError(parsedEvent.data.message, "AI_STREAM_ERROR");
-      }
-    };
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        buffer += decoder.decode(value, { stream: !done });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() ?? "";
-        for (const line of lines) consumeLine(line);
-        if (done) {
-          consumeLine(buffer);
-          streamCompleted = true;
-          break;
-        }
-      }
-
-      if (!suggestion) {
-        throw new RequestError("AI 제안 결과 이벤트가 없습니다.", "MISSING_RESULT_EVENT");
-      }
-      return suggestion;
-    } catch (error) {
-      streamError = error;
-      throw error;
-    } finally {
-      if (!streamCompleted) {
-        try {
-          await reader.cancel();
-        } catch (cancelError) {
-          if (!streamError) {
-            throw new RequestError("AI 제안 스트림을 정리하지 못했습니다.", "STREAM_CLEANUP_FAILED", {
-              cause: cancelError,
-            });
-          }
-          console.warn("[ai-suggestion] response stream cleanup failed", cancelError);
-        }
-      }
-      reader.releaseLock();
-    }
+    return await readAiSuggestionStream(response.body, onTextDelta);
   } catch (error: unknown) {
     if (error instanceof z.ZodError) {
       throw new RequestError("AI 제안 응답 형식이 올바르지 않습니다.", "INVALID_AI_RESPONSE", {

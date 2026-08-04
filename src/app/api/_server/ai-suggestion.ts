@@ -123,6 +123,30 @@ export const parseAiReq = (value: unknown): AiReq => aiReqSchema.parse(value);
 const normalizePolicyRef = (value: string) =>
   value.trim().replace(/\s+/g, " ").toLocaleLowerCase("ko-KR");
 
+const capConfidenceScore = (
+  score: AiSuggestion["confidenceScore"],
+  maximum: AiSuggestion["confidenceScore"],
+) => Math.min(score, maximum) as AiSuggestion["confidenceScore"];
+
+const resolveConfidenceScore = (
+  suggestion: AiSuggestion,
+  hasReferences: boolean,
+  hasMissingInformation: boolean,
+  reviewRequired: boolean,
+): AiSuggestion["confidenceScore"] => {
+  if (!hasReferences) return 1;
+  if (suggestion.recommendedAction === "ESCALATE") {
+    return capConfidenceScore(suggestion.confidenceScore, 2);
+  }
+  if (hasMissingInformation) {
+    return capConfidenceScore(suggestion.confidenceScore, 3);
+  }
+  if (reviewRequired) {
+    return capConfidenceScore(suggestion.confidenceScore, 4);
+  }
+  return suggestion.confidenceScore;
+};
+
 export const validateSuggestion = (
   suggestion: AiSuggestion,
   policies: PolicyContext[]
@@ -155,15 +179,12 @@ export const validateSuggestion = (
     suggestion.recommendedAction === "MEMBERSHIP_GUIDE";
   const reviewRequired =
     !hasReferences || hasMissingInformation || !isInformationOnlyAction;
-  const confidenceScore = !hasReferences
-    ? 1
-    : suggestion.recommendedAction === "ESCALATE"
-    ? Math.min(suggestion.confidenceScore, 2)
-    : hasMissingInformation
-    ? Math.min(suggestion.confidenceScore, 3)
-    : reviewRequired
-    ? Math.min(suggestion.confidenceScore, 4)
-    : suggestion.confidenceScore;
+  const confidenceScore = resolveConfidenceScore(
+    suggestion,
+    hasReferences,
+    hasMissingInformation,
+    reviewRequired,
+  );
   const shouldEscalate = !hasReferences || confidenceScore === 1;
 
   return {
