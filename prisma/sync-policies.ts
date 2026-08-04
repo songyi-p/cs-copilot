@@ -1,7 +1,7 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
-import { syncPolicies } from "@/server/policy-sync";
+import { syncPolicies } from "@/app/api/_server/policy-sync";
 
 const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 if (!connectionString) throw new Error("DATABASE_URL 또는 DIRECT_URL이 필요합니다.");

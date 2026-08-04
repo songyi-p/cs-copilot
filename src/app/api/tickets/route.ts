@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireSessionAgent } from "@/server/current-agent";
-import { apiErrorResponse } from "@/server/errors";
-import { listTickets } from "@/server/ticket-service";
+import { requireSessionAgent } from "../_server/current-agent";
+import { apiErrorResponse } from "../_server/errors";
+import { listTickets } from "../_server/ticket-service";
 
 export async function GET() {
   try {

@@ -1,6 +1,6 @@
-import { getAiTicketContext } from "@/server/ticket-service";
-import { searchPolicies } from "@/server/policy-search";
-import type { CurrentAgent } from "@/server/current-agent";
+import { getAiTicketContext } from "../_server/ticket-service";
+import { searchPolicies } from "../_server/policy-search";
+import type { CurrentAgent } from "../_server/current-agent";
 import type { AiReq } from "@/utils/types";
 
 export async function buildAiRequest(

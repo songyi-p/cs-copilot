@@ -2,7 +2,7 @@ import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
-import { searchPolicies } from "@/server/policy-search";
+import { searchPolicies } from "@/app/api/_server/policy-search";
 
 type EvaluationCase = {
   ticketId: string;

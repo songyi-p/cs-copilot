@@ -5,7 +5,7 @@ import {
   buildAiContext,
   deriveOrderFacts,
   validateSuggestion,
-} from "@/server/ai-suggestion";
+} from "@/app/api/_server/ai-suggestion";
 import {
   MAX_MISSING_INFO,
   MAX_MISSING_INFO_LEN,
@@ -40,7 +40,7 @@ test("결제 완료와 상품 준비 중 상태를 출고 전으로 분류한다
   for (const orderStatus of ["PAID", "PREPARING"]) {
     const facts = deriveOrderFacts(
       { ...delayedOrder, orderStatus },
-      new Date("2026-07-18T00:00:00Z")
+      new Date("2026-07-18T00:00:00Z"),
     );
     assert.equal(facts.isBeforeShipment, true);
   }
@@ -119,7 +119,7 @@ test("공급자 응답의 문자열 길이와 배열 개수를 업무 스키마 
     confidenceScore: "3",
     confidenceReason: "다".repeat(1_100),
     missingInformation: Array.from({ length: 7 }, (_, index) =>
-      index === 0 ? " " : `${index}-${"라".repeat(350)}`
+      index === 0 ? " " : `${index}-${"라".repeat(350)}`,
     ),
   });
 
@@ -129,10 +129,8 @@ test("공급자 응답의 문자열 길이와 배열 개수를 업무 스키마 
   assert.equal(suggestion.confidenceReason.length, MAX_SCORE_REASON_LEN);
   assert.equal(suggestion.missingInformation.length, MAX_MISSING_INFO);
   assert.equal(
-    suggestion.missingInformation.every(
-      (item) => item.length <= MAX_MISSING_INFO_LEN
-    ),
-    true
+    suggestion.missingInformation.every((item) => item.length <= MAX_MISSING_INFO_LEN),
+    true,
   );
 });
 

@@ -13,7 +13,7 @@
 - `src/app`: Next.js 페이지와 서버 라우트입니다.
 - `src/components/dashboard`: 고객센터 대시보드 UI입니다.
 - `src/hooks`: 화면 상태와 TanStack Query 기반 서버 상태를 관리하는 클라이언트 훅입니다.
-- `src/server`: OpenAI SDK를 사용하는 서버 전용 LLM 로직입니다.
+- `src/app/api/_server`: OpenAI SDK를 사용하는 서버 전용 LLM 로직입니다.
 - `src/utils/schemas.ts`: AI 요청·응답의 공통 Zod 스키마와 타입입니다.
 - `src/utils/req.ts`: Axios 기반 클라이언트 API 요청 함수입니다.
 - `src/utils/types.ts`: 공통 도메인 타입입니다.

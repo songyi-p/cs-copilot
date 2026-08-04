@@ -12,8 +12,8 @@ type ParsedPolicy = {
   sections: Array<{ section: string; content: string }>;
 };
 
-const policyDirectory = new URL("../data/policies/", import.meta.url);
-const policyIndexUrl = new URL("../data/policy-search-index.json", import.meta.url);
+const policyDirectory = new URL("../../../data/policies/", import.meta.url);
+const policyIndexUrl = new URL("../../../data/policy-search-index.json", import.meta.url);
 
 export const parsePolicyMarkdown = (source: string, sourcePath: string): ParsedPolicy => {
   const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);

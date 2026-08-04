@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFile } from "node:fs/promises";
-import { parsePolicyMarkdown } from "@/server/policy-sync";
+import { parsePolicyMarkdown } from "@/app/api/_server/policy-sync";
 
 test("정책 Markdown의 각 섹션 본문을 비어 있지 않게 파싱한다", async () => {
   const sourcePath = "src/data/policies/POL-DELIVERY-001.md";

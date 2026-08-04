@@ -1,4 +1,4 @@
-import { prisma } from "@/server/prisma";
+import { prisma } from "../_server/prisma";
 import type { PolicySearchResult } from "@/utils/types";
 import { embedText, toVectorLiteral } from "./embedding";
 

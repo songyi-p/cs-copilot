@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canManageTicket, getAiDecision } from "@/server/ticket-service";
-import {
-  approveTicketSchema,
-  saveDraftSchema,
-  transferTicketSchema,
-} from "@/utils/schemas";
+import { canManageTicket, getAiDecision } from "@/app/api/_server/ticket-service";
+import { approveTicketSchema, saveDraftSchema, transferTicketSchema } from "@/utils/schemas";
 
 const agent = {
   agentId: "agent-yoon",
@@ -25,9 +21,9 @@ test("관리자는 담당자와 관계없이 티켓을 처리할 수 있다", ()
         agentId: "agent-park",
         role: "ADMIN",
       },
-      "agent-lee"
+      "agent-lee",
     ),
-    true
+    true,
   );
 });
 
@@ -55,14 +51,14 @@ test("저장·승인·이관 요청은 허용된 필드와 길이를 검증한�
       draft: suggestion.replyDraft,
       suggestion,
     }).success,
-    true
+    true,
   );
   assert.equal(
     approveTicketSchema.safeParse({
       finalResponse: suggestion.replyDraft,
       suggestion,
     }).success,
-    true
+    true,
   );
   assert.equal(
     transferTicketSchema.safeParse({
@@ -71,7 +67,7 @@ test("저장·승인·이관 요청은 허용된 필드와 길이를 검증한�
       draft: suggestion.replyDraft,
       suggestion,
     }).success,
-    true
+    true,
   );
 
   assert.equal(
@@ -79,7 +75,7 @@ test("저장·승인·이관 요청은 허용된 필드와 길이를 검증한�
       draft: "가".repeat(501),
       suggestion,
     }).success,
-    false
+    false,
   );
   assert.equal(
     transferTicketSchema.safeParse({
@@ -89,6 +85,6 @@ test("저장·승인·이관 요청은 허용된 필드와 길이를 검증한�
       suggestion,
       customerProfile: "허용되지 않은 필드",
     }).success,
-    false
+    false,
   );
 });

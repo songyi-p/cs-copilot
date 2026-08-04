@@ -1,7 +1,7 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { prisma, requireDatabaseConfig } from "@/server/prisma";
+import { prisma, requireDatabaseConfig } from "@/app/api/_server/prisma";
 
 const isAgentRole = (value: unknown): value is "AGENT" | "ADMIN" =>
   value === "AGENT" || value === "ADMIN";

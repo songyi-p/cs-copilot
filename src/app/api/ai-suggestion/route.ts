@@ -1,13 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import {
-  getAiDiagnostics,
-  getAiErrorStatus,
-  streamAiSuggestion,
-} from "@/server/ai-suggestion";
-import { requireCurrentAgent } from "@/server/current-agent";
-import { ServerError } from "@/server/errors";
-import { buildAiRequest } from "@/server/ai-request";
+import { getAiDiagnostics, getAiErrorStatus, streamAiSuggestion } from "../_server/ai-suggestion";
+import { requireCurrentAgent } from "../_server/current-agent";
+import { ServerError } from "../_server/errors";
+import { buildAiRequest } from "../_server/ai-request";
 import { JsonStringFieldExtractor } from "@/utils/json-stream";
 import { z } from "zod";
 
@@ -21,8 +17,7 @@ export async function POST(request: Request) {
   try {
     agent = await requireCurrentAgent();
   } catch (error) {
-    const message =
-      error instanceof ServerError ? error.message : "로그인이 필요합니다.";
+    const message = error instanceof ServerError ? error.message : "로그인이 필요합니다.";
     const status = error instanceof ServerError ? error.status : 401;
     return NextResponse.json({ error: message }, { status });
   }
@@ -36,7 +31,10 @@ export async function POST(request: Request) {
 
   let ticketId: string;
   try {
-    ticketId = z.object({ ticketId: z.string().min(1).max(100) }).strict().parse(body).ticketId;
+    ticketId = z
+      .object({ ticketId: z.string().min(1).max(100) })
+      .strict()
+      .parse(body).ticketId;
   } catch {
     return NextResponse.json({ error: "티켓 식별자가 올바르지 않습니다." }, { status: 400 });
   }
@@ -91,7 +89,9 @@ export async function POST(request: Request) {
         abortUpstream();
       },
     });
-    return new Response(stream, { headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache" } });
+    return new Response(stream, {
+      headers: { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache" },
+    });
   } catch (error) {
     const status = getAiErrorStatus(error);
     const diagnostics = getAiDiagnostics(error);

@@ -1,6 +1,6 @@
 import { auth } from "@/utils/auth";
-import { prisma, requireDatabaseConfig } from "@/server/prisma";
-import { ServerError } from "@/server/errors";
+import { prisma, requireDatabaseConfig } from "../_server/prisma";
+import { ServerError } from "../_server/errors";
 
 export type CurrentAgent = {
   agentId: string;

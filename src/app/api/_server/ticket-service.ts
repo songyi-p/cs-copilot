@@ -22,9 +22,9 @@ import type {
   TicketListData,
   TransferTicketInput,
 } from "@/utils/types";
-import type { CurrentAgent } from "@/server/current-agent";
-import { ServerError } from "@/server/errors";
-import { prisma } from "@/server/prisma";
+import type { CurrentAgent } from "../_server/current-agent";
+import { ServerError } from "../_server/errors";
+import { prisma } from "../_server/prisma";
 
 const ticketInclude = {
   customer: true,
@@ -69,10 +69,7 @@ type TicketMutationRecord = TicketAccessRecord & {
   version: number;
 };
 
-type AiTicketContext = Pick<
-  AiReq,
-  "inquiryTitle" | "inquiryContent" | "ticketCategory" | "order"
->;
+type AiTicketContext = Pick<AiReq, "inquiryTitle" | "inquiryContent" | "ticketCategory" | "order">;
 
 const toTicket = (ticket: TicketRow): Ticket => ({
   ticketId: ticket.ticketId,
@@ -247,8 +244,7 @@ export async function getAiTicketContext(
           productName: record.order.productName,
           orderStatus: record.order.orderStatus,
           orderedAt: record.order.orderedAt.toISOString().slice(0, 10),
-          deliveryExpectedAt:
-            record.order.deliveryExpectedAt?.toISOString().slice(0, 10) ?? null,
+          deliveryExpectedAt: record.order.deliveryExpectedAt?.toISOString().slice(0, 10) ?? null,
           deliveredAt: record.order.deliveredAt?.toISOString().slice(0, 10) ?? null,
           paymentAmount: record.order.paymentAmount,
         }

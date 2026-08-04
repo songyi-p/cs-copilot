@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { requireSessionAgent } from "@/server/current-agent";
-import { apiErrorResponse } from "@/server/errors";
-import { getTicketDetail } from "@/server/ticket-service";
+import { requireSessionAgent } from "@/app/api/_server/current-agent";
+import { apiErrorResponse } from "@/app/api/_server/errors";
+import { getTicketDetail } from "@/app/api/_server/ticket-service";
 
 type TicketRouteContext = {
   params: Promise<{
