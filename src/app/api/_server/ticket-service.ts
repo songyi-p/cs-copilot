@@ -175,9 +175,6 @@ const assertNotResolved = (ticket: TicketMutationRecord) => {
 
 const assertApprovable = (ticket: TicketMutationRecord) => {
   assertNotResolved(ticket);
-  if (ticket.status === "ESCALATED") {
-    throw new ServerError("이관된 티켓은 바로 승인할 수 없습니다.", 409, "TICKET_ESCALATED");
-  }
 };
 
 const historySuggestion = (
@@ -429,7 +426,7 @@ export async function transferTicket(
         },
         data: {
           assigneeId: target.agentId,
-          status: "ESCALATED",
+          status: "IN_REVIEW",
           version: {
             increment: 1,
           },

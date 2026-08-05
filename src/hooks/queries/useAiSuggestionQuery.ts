@@ -7,6 +7,7 @@ import type { AiSuggestion } from "@/utils/types";
 const AI_SUGGESTION_STALE_TIME = Number.POSITIVE_INFINITY;
 
 export const useAiSuggestionQuery = (
+  agentId: string,
   ticketId: string,
   enabled = true,
 ): UseQueryResult<AiSuggestion, Error> & { streamedReplyDraft: string } => {
@@ -19,7 +20,7 @@ export const useAiSuggestionQuery = (
   }, [ticketId]);
 
   const query = useQuery<AiSuggestion, Error>({
-    queryKey: queryKeys.aiSuggestion.detail(ticketId),
+    queryKey: queryKeys.aiSuggestion.detail(agentId, ticketId),
     queryFn: async ({ signal }) => {
       const generation = ++requestGeneration.current;
       setStreamedReplyDraft("");

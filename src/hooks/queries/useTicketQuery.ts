@@ -10,7 +10,7 @@ export function useTicketQuery(currentAgent: Agent) {
   const [activeId, setActiveId] = useState("");
 
   const ticketsQuery = useQuery<TicketListData>({
-    queryKey: queryKeys.tickets.list,
+    queryKey: queryKeys.tickets.list(currentAgent.agentId),
     queryFn: ({ signal }) => getTickets(signal),
   });
   const tickets: Ticket[] = ticketsQuery.data?.tickets ?? [];
@@ -20,7 +20,7 @@ export function useTicketQuery(currentAgent: Agent) {
       ? activeId
       : tickets[0]?.ticketId ?? "";
   const detailQuery = useQuery<TicketDetailData>({
-    queryKey: queryKeys.tickets.detail(selectedId),
+    queryKey: queryKeys.tickets.detail(currentAgent.agentId, selectedId),
     queryFn: ({ signal }) => getTicketDetail(selectedId, signal),
     enabled: Boolean(selectedId),
     placeholderData: keepPreviousData,
@@ -45,7 +45,7 @@ export function useTicketQuery(currentAgent: Agent) {
     canEdit: Boolean(
       ticket && (currentAgent.role === "ADMIN" || ticket.assigneeId === currentAgent.agentId),
     ),
-    aiDisabled: !ticket || ticket.status === "RESOLVED" || ticket.status === "ESCALATED",
+    aiDisabled: !ticket || ticket.status === "RESOLVED",
     selectedId,
     isSwitchingTicket,
     selectTicket: (next: Ticket) => setActiveId(next.ticketId),

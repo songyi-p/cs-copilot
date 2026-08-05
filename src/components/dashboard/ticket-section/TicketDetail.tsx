@@ -46,13 +46,15 @@ export function TicketDetail({
         </Badge>
       </article>
       <div className="mb-3 flex items-start justify-between max-mobile:mb-3.5">
-        <div>
+        <div className="min-w-0">
           <p className="mb-1 font-mono text-[10px] font-medium tracking-[1.3px] text-eyebrow">
             TICKET {ticket.ticketId}
           </p>
-          <h2 className="m-0 text-xl font-bold tracking-[-0.5px] max-mobile:text-[22px]">{ticket.title}</h2>
+          <h2 className="m-0 text-xl font-bold tracking-[-0.5px] max-mobile:text-[18px] max-mobile:leading-[1.4]">
+            {ticket.title}
+          </h2>
         </div>
-        <Badge tone={statusTone[ticket.status] ?? "neutral"}>
+        <Badge className="shrink-0" tone={statusTone[ticket.status] ?? "neutral"}>
           {statusLabel[ticket.status]}
         </Badge>
       </div>
@@ -60,7 +62,7 @@ export function TicketDetail({
         <p className="mb-2 text-[10px] font-extrabold text-label max-mobile:mb-2.25 max-mobile:text-[11px]">
           고객 문의 · {categoryLabel[ticket.category]}
         </p>
-        <p className="mb-2.5 whitespace-pre-wrap text-[13px] font-medium leading-[1.7] max-mobile:mb-2.75 max-mobile:text-[14px] max-mobile:leading-[1.75]">
+        <p className="mb-2.5 whitespace-pre-wrap text-[13px] font-medium leading-[1.7] max-mobile:mb-2.75 max-mobile:text-[13px] max-mobile:leading-[1.65]">
           {ticket.inquiry}
         </p>
         <p className="m-0 text-[10px] text-timestamp">{formatDateTime(ticket.createdAt)}</p>
