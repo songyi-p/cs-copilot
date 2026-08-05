@@ -1,4 +1,5 @@
 import { auth } from "@/utils/auth";
+import { listAgents } from "@/app/api/_server/ticket-service";
 import { DemoLogin } from "@/components/auth/DemoLogin";
 import { Dashboard } from "@/components/dashboard/Dashboard";
 
@@ -6,7 +7,7 @@ export default async function Home() {
   const session = await auth();
 
   if (!session?.user.agentId) {
-    return <DemoLogin />;
+    return <DemoLogin agents={await listAgents()} />;
   }
 
   return (
