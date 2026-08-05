@@ -57,7 +57,7 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
   if (desk.workspaceStatus !== "success") {
     return (
       <main className="min-h-dvh bg-canvas">
-        <AppHeader agent={currentAgent} />
+        <AppHeader agent={currentAgent} agents={desk.agents} />
         <WorkspaceState
           mode={desk.workspaceStatus}
           error={desk.workspaceError}
@@ -73,7 +73,7 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
   if (!ticket || !customer || !assignee) {
     return (
       <main className="min-h-dvh bg-canvas">
-        <AppHeader agent={currentAgent} />
+        <AppHeader agent={currentAgent} agents={desk.agents} />
         <WorkspaceState
           mode="error"
           error="문의 상세 데이터가 올바르지 않습니다."
@@ -85,7 +85,7 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
 
   return (
     <main className="h-dvh overflow-hidden select-none max-mobile:h-auto max-mobile:min-h-dvh max-mobile:overflow-visible max-mobile:pb-24">
-      <AppHeader agent={currentAgent} />
+      <AppHeader agent={currentAgent} agents={desk.agents} />
       <section className="relative grid h-[calc(100dvh-123px)] grid-cols-[280px_minmax(390px,1fr)_350px] overflow-hidden max-dashboard:grid-cols-[250px_1fr] max-mobile:block max-mobile:h-auto max-mobile:overflow-visible">
         <TicketList
           tickets={desk.tickets}

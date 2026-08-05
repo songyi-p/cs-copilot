@@ -1,4 +1,9 @@
-import type { ActionHistory, AiAction, AiScore } from "@/utils/types";
+import type { ActionHistory, Agent, AiAction, AiScore } from "@/utils/types";
+
+export const agentRoleLabel: Record<Agent["role"], string> = {
+  AGENT: "상담사",
+  ADMIN: "관리자",
+};
 
 export const categoryLabel: Record<string, string> = {
   DELIVERY_DELAY: "배송 지연",
@@ -31,7 +36,10 @@ export const orderStatusLabel: Record<string, string> = {
   REFUNDED: "환불 완료",
 };
 
-export const aiDecisionLabel: Record<NonNullable<ActionHistory["aiDecision"]>, string> = {
+export const aiDecisionLabel: Record<
+  NonNullable<ActionHistory["aiDecision"]>,
+  string
+> = {
   ADOPTED: "초안 그대로 승인",
   EDITED: "수정 후 승인",
   REJECTED: "제안 미채택",

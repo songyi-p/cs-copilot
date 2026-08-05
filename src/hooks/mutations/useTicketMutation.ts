@@ -13,13 +13,16 @@ const toSavedSuggestion = (suggestion: AiSuggestion): SavedSuggestion => ({
 });
 
 export function useTicketMutation(
+  agentId: string,
   showResult: (message: string, tone: "success" | "error") => void
 ) {
   const queryClient = useQueryClient();
   const refreshWorkspace = (ticketId: string) =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.tickets.all }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.aiSuggestion.detail(ticketId) }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.aiSuggestion.detail(agentId, ticketId),
+      }),
     ]);
 
   const draftMutation = useMutation({
@@ -39,7 +42,7 @@ export function useTicketMutation(
     onSuccess: async (result, variables) => {
       showResult(result.message, "success");
       await queryClient.invalidateQueries({
-        queryKey: queryKeys.tickets.detail(variables.ticketId),
+        queryKey: queryKeys.tickets.detail(agentId, variables.ticketId),
       });
     },
     onError: (error: Error) => showResult(error.message, "error"),

@@ -1,15 +1,19 @@
 const ticketRootKey = ["tickets"] as const;
+const aiSuggestionRootKey = ["ai-suggestion"] as const;
 
 export const queryKeys = {
   tickets: {
     all: ticketRootKey,
-    list: [...ticketRootKey, "list"] as const,
-    detail: (ticketId: string) => [...ticketRootKey, "detail", ticketId] as const,
+    list: (agentId: string) => [...ticketRootKey, agentId, "list"] as const,
+    detail: (agentId: string, ticketId: string) =>
+      [...ticketRootKey, agentId, "detail", ticketId] as const,
   },
   agents: {
     list: ["agents"] as const,
   },
   aiSuggestion: {
-    detail: (ticketId: string) => ["ai-suggestion", ticketId] as const,
+    all: aiSuggestionRootKey,
+    detail: (agentId: string, ticketId: string) =>
+      [...aiSuggestionRootKey, agentId, ticketId] as const,
   },
 } as const;

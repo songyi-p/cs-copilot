@@ -28,3 +28,14 @@ export async function startDemoSession(
 export async function endDemoSession() {
   await signOut({ redirectTo: "/" });
 }
+
+export async function switchDemoSession(formData: FormData) {
+  const agentId = formData.get("agentId");
+
+  if (typeof agentId !== "string" || !agentId.trim()) return;
+
+  await signIn("demo", {
+    agentId,
+    redirectTo: "/",
+  });
+}

@@ -43,13 +43,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           },
         });
 
-        if (!agent?.user) return null;
+        if (!agent) return null;
 
         return {
-          id: agent.user.id,
+          id: agent.user?.id ?? `demo-${agent.agentId}`,
           name: agent.name,
-          email: agent.user.email,
-          image: agent.user.image,
+          email: agent.user?.email ?? `${agent.agentId}@cs-copilot.local`,
+          image: agent.user?.image ?? null,
           agentId: agent.agentId,
           role: agent.role,
         };

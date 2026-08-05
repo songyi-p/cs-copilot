@@ -54,7 +54,7 @@ export function useDashboard(currentAgent: Agent) {
     setNotice(message);
     setNoticeTone(tone);
   };
-  const mutation = useTicketMutation(showResult);
+  const mutation = useTicketMutation(currentAgent.agentId, showResult);
 
   useEffect(() => {
     setDraft(ticketQuery.savedDraft);
@@ -92,6 +92,7 @@ export function useDashboard(currentAgent: Agent) {
   };
 
   const aiQuery = useAiSuggestionQuery(
+    currentAgent.agentId,
     ticket?.ticketId ?? "",
     Boolean(ticket && !ticketQuery.aiDisabled),
   );
