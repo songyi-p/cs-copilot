@@ -65,6 +65,19 @@ const agents = [
   },
 ];
 
+const ticketAssignees = [
+  "agent-yoon",
+  "agent-lee",
+  "agent-kim",
+  "agent-park",
+] as const;
+
+const fixedTicketAssignees: Record<string, (typeof ticketAssignees)[number]> = {
+  "TKT-1004": "agent-lee",
+  "TKT-1006": "agent-park",
+  "TKT-1007": "agent-kim",
+};
+
 const parseRequiredDate = (value: unknown, field: string) => {
   if (typeof value !== "string" || !value.trim()) {
     throw new SeedDataError(`${field} 날짜가 비어 있습니다.`);
@@ -136,10 +149,12 @@ async function seed() {
     });
   }
 
-  for (const ticket of ticketData) {
+  for (const [index, ticket] of ticketData.entries()) {
     const values = {
       ...ticket,
-      assigneeId: ticket.ticketId === "TKT-1004" ? "agent-lee" : "agent-yoon",
+      assigneeId:
+        fixedTicketAssignees[ticket.ticketId] ??
+        ticketAssignees[index % ticketAssignees.length],
       category: parseEnum(TicketCategory, ticket.category, "Ticket.category"),
       status: parseEnum(TicketStatus, ticket.status, "Ticket.status"),
       createdAt: parseRequiredDate(ticket.createdAt, "Ticket.createdAt"),
