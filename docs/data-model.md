@@ -90,7 +90,7 @@ type AiSuggestion = {
 - 초안 저장은 `TicketDraft`를 upsert하고 `DRAFT_SAVED` 이력을 추가한다.
 - 답변 승인은 티켓을 `RESOLVED`로 변경하고 현재 초안을 제거한 뒤
   `RESPONSE_APPROVED` 이력을 추가한다.
-- 담당자 이관은 담당자와 상태를 변경하고 초안을 보존한 뒤 `ESCALATED` 이력을 추가한다.
+- 담당자 이관은 담당자를 변경하고 티켓을 `IN_REVIEW` 상태로 전환한다. 기존 초안은 보존하며 `ESCALATED` 이력을 추가한다. 새 담당자는 AI 제안을 다시 받고 초안을 수정하거나 답변을 승인할 수 있다.
 - 승인과 이관은 PostgreSQL `Serializable` 트랜잭션으로 실행한다.
 - `Ticket.version`을 함께 검사해 다른 요청이 먼저 상태나 담당자를 바꾸면 `409 TICKET_CONFLICT`를
   반환한다.

@@ -45,7 +45,7 @@ export function useTicketQuery(currentAgent: Agent) {
     canEdit: Boolean(
       ticket && (currentAgent.role === "ADMIN" || ticket.assigneeId === currentAgent.agentId),
     ),
-    aiDisabled: !ticket || ticket.status === "RESOLVED" || ticket.status === "ESCALATED",
+    aiDisabled: !ticket || ticket.status === "RESOLVED",
     selectedId,
     isSwitchingTicket,
     selectTicket: (next: Ticket) => setActiveId(next.ticketId),
