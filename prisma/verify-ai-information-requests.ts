@@ -4,14 +4,14 @@ import { buildAiRequest } from "@/app/api/_server/ai-request";
 import { requestAiSuggestion } from "@/app/api/_server/ai-suggestion";
 import { prisma } from "@/app/api/_server/prisma";
 import {
-  findInformationRequestViolations,
-  isInformationRequestCode,
-  type InformationRequestCode,
+  findInfoReqViolations,
+  isInfoReqCode,
+  type InfoReqCode,
 } from "@/utils/ai-evaluation";
 
 type EvaluationCase = {
   ticketId: string;
-  forbiddenInformationRequests?: string[];
+  forbiddenInfoReqs?: string[];
 };
 
 const evaluationAgent = {
@@ -22,8 +22,8 @@ const evaluationAgent = {
 
 async function main() {
   const cases = (evaluationCases as EvaluationCase[]).flatMap((evaluationCase) => {
-    const forbiddenRequests = evaluationCase.forbiddenInformationRequests ?? [];
-    const invalidCode = forbiddenRequests.find((code) => !isInformationRequestCode(code));
+    const forbiddenReqs = evaluationCase.forbiddenInfoReqs ?? [];
+    const invalidCode = forbiddenReqs.find((code) => !isInfoReqCode(code));
 
     if (invalidCode) {
       throw new Error(
@@ -31,11 +31,11 @@ async function main() {
       );
     }
 
-    return forbiddenRequests.length
+    return forbiddenReqs.length
       ? [
           {
             ticketId: evaluationCase.ticketId,
-            forbiddenRequests: forbiddenRequests as InformationRequestCode[],
+            forbiddenReqs: forbiddenReqs as InfoReqCode[],
           },
         ]
       : [];
@@ -47,7 +47,7 @@ async function main() {
 
   const failures: Array<{
     ticketId: string;
-    violations: ReturnType<typeof findInformationRequestViolations>;
+    violations: ReturnType<typeof findInfoReqViolations>;
   }> = [];
 
   for (const evaluationCase of cases) {
@@ -58,9 +58,9 @@ async function main() {
       requestId,
     );
     const suggestion = await requestAiSuggestion(input, requestId);
-    const violations = findInformationRequestViolations(
+    const violations = findInfoReqViolations(
       suggestion,
-      evaluationCase.forbiddenRequests,
+      evaluationCase.forbiddenReqs,
     );
 
     if (violations.length > 0) {

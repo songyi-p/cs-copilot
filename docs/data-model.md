@@ -112,7 +112,7 @@ AI 요청에는 고객 이름·연락처·이메일·배송지 원문을 포함�
 
 `src/data/ai-evaluation-cases.json`은 30개 티켓에 대한 기대 정책 섹션, 권장 처리안, 허용 신뢰도
 범위를 저장한다. 이 중 대표 10개 문의에는 이미 확보되어 다시 요청하면 안 되는 개인정보 종류를
-`forbiddenInformationRequests`로 함께 정의한다. 자동 테스트는 정책 검색 상위 3개 재현율과 서버
+`forbiddenInfoReqs`로 함께 정의한다. 자동 테스트는 정책 검색 상위 3개 재현율과 서버
 날짜 계산 및 LLM 전달 데이터 허용 목록을 검증한다.
 
 `npm run ai:verify-information-requests`는 대표 문의의 AI 제안을 실제로 생성하고 `replyDraft`와

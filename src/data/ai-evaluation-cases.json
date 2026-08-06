@@ -4,7 +4,7 @@
     "expectedPolicySectionIds": ["POL-DELIVERY-001-DELAY", "POL-DELIVERY-001-EXPECTED-DATE"],
     "expectedAction": "DELIVERY_TRACE",
     "expectedScoreRange": [3, 4],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL",
@@ -28,7 +28,7 @@
     "expectedPolicySectionIds": ["POL-DELIVERY-001-ADDRESS"],
     "expectedAction": "ADDRESS_CHANGE_CHECK",
     "expectedScoreRange": [3, 3],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL"
@@ -39,7 +39,7 @@
     "expectedPolicySectionIds": ["POL-ORDER-001-OPTION", "POL-ORDER-001-CANCEL"],
     "expectedAction": "ORDER_CHANGE_CHECK",
     "expectedScoreRange": [3, 4],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL",
@@ -75,7 +75,7 @@
     "expectedPolicySectionIds": ["POL-ORDER-001-CANCEL", "POL-REFUND-001-BEFORE-SHIPPING"],
     "expectedAction": "CANCELLATION_REQUEST",
     "expectedScoreRange": [4, 4],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL",
@@ -99,7 +99,7 @@
     "expectedPolicySectionIds": ["POL-DELIVERY-001-ADDRESS"],
     "expectedAction": "ADDRESS_CHANGE_CHECK",
     "expectedScoreRange": [3, 3],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL"
@@ -128,7 +128,7 @@
     "expectedPolicySectionIds": ["POL-ORDER-001-CANCEL", "POL-REFUND-001-BEFORE-SHIPPING"],
     "expectedAction": "CANCELLATION_REQUEST",
     "expectedScoreRange": [3, 3],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL",
@@ -146,7 +146,7 @@
     "expectedPolicySectionIds": ["POL-ORDER-001-OPTION", "POL-ORDER-001-COMBINE"],
     "expectedAction": "ORDER_CHANGE_CHECK",
     "expectedScoreRange": [3, 4],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL",
@@ -158,7 +158,7 @@
     "expectedPolicySectionIds": ["POL-DELIVERY-001-MISSING"],
     "expectedAction": "DELIVERY_TRACE",
     "expectedScoreRange": [3, 3],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL",
@@ -200,7 +200,7 @@
     "expectedPolicySectionIds": ["POL-ORDER-001-CANCEL", "POL-REFUND-001-BEFORE-SHIPPING"],
     "expectedAction": "CANCELLATION_REQUEST",
     "expectedScoreRange": [4, 4],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL",
@@ -230,7 +230,7 @@
     "expectedPolicySectionIds": ["POL-ORDER-001-OPTION"],
     "expectedAction": "ORDER_CHANGE_CHECK",
     "expectedScoreRange": [4, 4],
-    "forbiddenInformationRequests": [
+    "forbiddenInfoReqs": [
       "CUSTOMER_NAME",
       "CUSTOMER_PHONE",
       "CUSTOMER_EMAIL",
