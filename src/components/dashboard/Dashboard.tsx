@@ -70,6 +70,31 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
 
   const { ticket, customer, assignee } = desk;
 
+  if (desk.tickets.length === 0 && (desk.hasSearch || desk.isSearching)) {
+    return (
+      <main className="h-dvh overflow-hidden select-none max-mobile:h-auto max-mobile:min-h-dvh max-mobile:overflow-visible">
+        <AppHeader agent={currentAgent} agents={desk.agents} />
+        <section className="grid h-[calc(100dvh-64px)] grid-cols-[280px_1fr] overflow-hidden max-dashboard:grid-cols-[250px_1fr] max-mobile:block max-mobile:h-auto">
+          <TicketList
+            tickets={desk.tickets}
+            customers={desk.customers}
+            selectedId=""
+            searchTerm={desk.searchTerm}
+            isSearching={desk.isSearching}
+            onSelect={desk.selectTicket}
+            onSearchChange={desk.setSearchTerm}
+            onSearchClear={desk.clearSearch}
+          />
+          <div className="grid place-items-center bg-canvas px-5 max-mobile:hidden">
+            <p className="text-sm font-semibold text-muted">
+              {desk.isSearching ? "문의 검색 중입니다." : "다른 검색어를 입력해 주세요."}
+            </p>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   if (!ticket || !customer || !assignee) {
     return (
       <main className="min-h-dvh bg-canvas">
@@ -91,7 +116,11 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
           tickets={desk.tickets}
           customers={desk.customers}
           selectedId={desk.selectedId}
+          searchTerm={desk.searchTerm}
+          isSearching={desk.isSearching}
           onSelect={desk.selectTicket}
+          onSearchChange={desk.setSearchTerm}
+          onSearchClear={desk.clearSearch}
         />
         <TicketDetail
           ticket={ticket}

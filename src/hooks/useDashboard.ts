@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTicketMutation } from "@/hooks/mutations/useTicketMutation";
 import { useAgentsQuery } from "@/hooks/queries/useAgentsQuery";
 import { useAiSuggestionQuery } from "@/hooks/queries/useAiSuggestionQuery";
-import { useTicketQuery } from "@/hooks/queries/useTicketQuery";
+import { useTicketDetailQuery } from "@/hooks/queries/useTicketDetailQuery";
 import type { Agent, AiSuggestion } from "@/utils/types";
 
 type AiStatus = "loading" | "error" | "success";
@@ -48,7 +48,7 @@ export function useDashboard(currentAgent: Agent) {
   const [noticeTone, setNoticeTone] = useState<"success" | "error">("success");
 
   const agentsQuery = useAgentsQuery();
-  const { queryState: ticketState, ...ticketQuery } = useTicketQuery(currentAgent);
+  const { queryState: ticketState, ...ticketQuery } = useTicketDetailQuery(currentAgent);
   const { ticket } = ticketQuery;
   const showResult = (message: string, tone: "success" | "error") => {
     setNotice(message);

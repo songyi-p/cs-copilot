@@ -2,18 +2,15 @@
 
 import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useTicketListQuery } from "@/hooks/queries/useTicketListQuery";
 import { queryKeys } from "@/hooks/queryKeys";
-import { getTicketDetail, getTickets } from "@/utils/req";
-import type { ActionHistory, Agent, Ticket, TicketDetailData, TicketListData } from "@/utils/types";
+import { getTicketDetail } from "@/utils/req";
+import type { ActionHistory, Agent, Ticket, TicketDetailData } from "@/utils/types";
 
-export function useTicketQuery(currentAgent: Agent) {
+export function useTicketDetailQuery(currentAgent: Agent) {
   const [activeId, setActiveId] = useState("");
-
-  const ticketsQuery = useQuery<TicketListData>({
-    queryKey: queryKeys.tickets.list(currentAgent.agentId),
-    queryFn: ({ signal }) => getTickets(signal),
-  });
-  const tickets: Ticket[] = ticketsQuery.data?.tickets ?? [];
+  const search = useTicketListQuery(currentAgent);
+  const { tickets, ticketsQuery } = search;
 
   const selectedId =
     activeId && tickets.some((item) => item.ticketId === activeId)
@@ -33,8 +30,8 @@ export function useTicketQuery(currentAgent: Agent) {
   const ticketHistory: ActionHistory[] = detail?.histories ?? [];
 
   return {
+    ...search,
     tickets,
-    customers: ticketsQuery.data?.customers ?? [],
     ticket,
     customer: detail?.customer,
     order: detail?.order,
@@ -53,8 +50,8 @@ export function useTicketQuery(currentAgent: Agent) {
     queryState: {
       error: ticketsQuery.error ?? detailQuery.error,
       isListPending: ticketsQuery.isPending,
-      isEmpty: tickets.length === 0,
-      isDetailPending: detailQuery.isPending || !detail,
+      isEmpty: tickets.length === 0 && !search.hasSearch && !search.isSearching,
+      isDetailPending: tickets.length > 0 && (detailQuery.isPending || !detail),
       retry: () => Promise.all([ticketsQuery.refetch(), detailQuery.refetch()]),
     },
   };

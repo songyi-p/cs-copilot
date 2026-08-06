@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { canManageTicket, getAiDecision } from "@/app/api/_server/ticket-service";
+import {
+  canManageTicket,
+  getAiDecision,
+  normalizeTicketSearch,
+} from "@/app/api/_server/ticket-service";
 import { approveTicketSchema, saveDraftSchema, transferTicketSchema } from "@/utils/schemas";
 
 const agent = {
@@ -30,6 +34,11 @@ test("관리자는 담당자와 관계없이 티켓을 처리할 수 있다", ()
 test("AI 초안을 수정하지 않으면 채택, 수정하면 편집으로 기록한다", () => {
   assert.equal(getAiDecision("동일한 답변", "동일한 답변"), "ADOPTED");
   assert.equal(getAiDecision("수정한 답변", "원래 답변"), "EDITED");
+});
+
+test("문의 검색어는 앞뒤와 중복 공백을 정리하고 최대 길이를 제한한다", () => {
+  assert.equal(normalizeTicketSearch("  배송   지연  "), "배송 지연");
+  assert.equal(normalizeTicketSearch("가".repeat(120)).length, 100);
 });
 
 test("저장·승인·이관 요청은 허용된 필드와 길이를 검증한다", () => {

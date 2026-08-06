@@ -233,9 +233,15 @@ export const getAiSuggestion = async (
   }
 };
 
-export const getTickets = async (signal?: AbortSignal): Promise<TicketListData> => {
+export const getTickets = async (
+  searchQuery = "",
+  signal?: AbortSignal,
+): Promise<TicketListData> => {
   try {
-    const res = await apiClient.get<TicketListData>("/api/tickets", { signal });
+    const res = await apiClient.get<TicketListData>("/api/tickets", {
+      params: searchQuery ? { q: searchQuery } : undefined,
+      signal,
+    });
     return res.data;
   } catch (error) {
     throw toRequestError(error, "문의 목록을 불러오지 못했습니다.");

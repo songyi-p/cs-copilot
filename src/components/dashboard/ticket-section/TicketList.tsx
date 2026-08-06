@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
+import { SearchInput } from "@/components/common/SearchInput";
 import type { Customer, Ticket } from "@/utils/types";
 import { categoryLabel, statusLabel, statusTone } from "@/utils/constants";
 import { formatDate } from "@/utils/formatters";
@@ -10,12 +11,20 @@ export function TicketList({
   tickets,
   customers,
   selectedId,
+  searchTerm,
+  isSearching,
   onSelect,
+  onSearchChange,
+  onSearchClear,
 }: {
   tickets: Ticket[];
   customers: Customer[];
   selectedId: string;
+  searchTerm: string;
+  isSearching: boolean;
   onSelect: (ticket: Ticket) => void;
+  onSearchChange: (value: string) => void;
+  onSearchClear: () => void;
 }) {
   const customerById = useMemo(() => {
     const customerMap = new Map<string, Customer>();
@@ -40,10 +49,24 @@ export function TicketList({
           ☷
         </Button>
       </div>
-      <div className="mx-3.5 mb-3 h-8 rounded-md bg-canvas px-2.5 py-1.75 text-[11px] text-[#a0aabb] max-mobile:mx-4 max-mobile:mb-3.25 max-mobile:h-8.75 max-mobile:px-2.75 max-mobile:py-2 max-mobile:text-xs">
-        ⌕ <span className="pl-1.5">문의 검색</span>
-      </div>
+      <SearchInput
+        value={searchTerm}
+        placeholder="문의 검색"
+        ariaLabel="문의 검색"
+        isLoading={isSearching}
+        onChange={onSearchChange}
+        onClear={onSearchClear}
+        className="mx-3.5 mb-3 max-mobile:mx-4 max-mobile:mb-3.25"
+      />
       <div className="min-h-0 flex-1 overflow-y-auto max-mobile:flex max-mobile:overflow-auto">
+        {tickets.length === 0 && searchTerm.trim() && !isSearching && (
+          <div className="w-full border-t border-[#f0f2f5] px-5 py-8 text-center">
+            <p className="text-xs font-semibold text-[#697589]">검색 결과가 없습니다</p>
+            <p className="mt-1.5 text-[10px] leading-4 text-muted">
+              문의 번호, 고객명 또는 문의 내용으로 다시 검색해 보세요.
+            </p>
+          </div>
+        )}
         {tickets.map((ticket) => {
           const customer = customerById.get(ticket.customerId);
           return (

@@ -229,8 +229,29 @@ const historySuggestion = (
   policyReferences: suggestion?.policyReferences,
 });
 
-export async function listTickets(agent: CurrentAgent): Promise<TicketListData> {
-  const where = agent.role === "ADMIN" ? undefined : { assigneeId: agent.agentId };
+export const normalizeTicketSearch = (value: string) =>
+  value.trim().replace(/\s+/g, " ").slice(0, 100);
+
+export async function listTickets(
+  agent: CurrentAgent,
+  searchQuery = "",
+): Promise<TicketListData> {
+  const normalizedQuery = normalizeTicketSearch(searchQuery);
+  const terms = normalizedQuery.split(" ").filter(Boolean);
+  const accessWhere = agent.role === "ADMIN" ? {} : { assigneeId: agent.agentId };
+  const searchWhere: Prisma.TicketWhereInput[] = terms.map((term) => ({
+    OR: [
+      { ticketId: { contains: term, mode: "insensitive" } },
+      { orderId: { contains: term, mode: "insensitive" } },
+      { title: { contains: term, mode: "insensitive" } },
+      { inquiry: { contains: term, mode: "insensitive" } },
+      { customer: { name: { contains: term, mode: "insensitive" } } },
+    ],
+  }));
+  const where: Prisma.TicketWhereInput = {
+    ...accessWhere,
+    ...(searchWhere.length > 0 ? { AND: searchWhere } : {}),
+  };
   const records = await prisma.ticket.findMany({
     where,
     include: {
