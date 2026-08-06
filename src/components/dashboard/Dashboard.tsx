@@ -97,6 +97,7 @@ export function Dashboard({ currentAgent }: { currentAgent: Agent }) {
           ticket={ticket}
           customer={customer}
           order={desk.order}
+          shipment={desk.shipment}
           histories={desk.ticketHistory}
           assigneeName={assignee.name}
         />

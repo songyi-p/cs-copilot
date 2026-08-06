@@ -4,6 +4,7 @@ import {
   type Agent as AgentRecord,
   type Customer as CustomerRecord,
   type Order as OrderRecord,
+  type Shipment as ShipmentRecord,
   type Ticket as TicketRow,
 } from "@prisma/client";
 import { aiActionLabel } from "@/utils/constants";
@@ -17,18 +18,24 @@ import type {
   MutationResult,
   Order,
   SaveDraftInput,
+  Shipment,
   Ticket,
   TicketDetailData,
   TicketListData,
   TransferTicketInput,
 } from "@/utils/types";
+import { maskEmail, maskPhone } from "@/utils/formatters";
 import type { CurrentAgent } from "../_server/current-agent";
 import { ServerError } from "../_server/errors";
 import { prisma } from "../_server/prisma";
 
 const ticketInclude = {
   customer: true,
-  order: true,
+  order: {
+    include: {
+      shipment: true,
+    },
+  },
   assignee: true,
   draft: true,
   histories: {
@@ -86,6 +93,8 @@ const toTicket = (ticket: TicketRow): Ticket => ({
 const toCustomer = (customer: CustomerRecord): Customer => ({
   customerId: customer.customerId,
   name: customer.name,
+  phone: maskPhone(customer.phone),
+  email: maskEmail(customer.email),
   grade: customer.grade,
   recentOrderCount: customer.recentOrderCount,
   recentCsCount: customer.recentCsCount,
@@ -100,6 +109,20 @@ const toOrder = (order: OrderRecord): Order => ({
   deliveryExpectedAt: order.deliveryExpectedAt?.toISOString().slice(0, 10) ?? null,
   deliveredAt: order.deliveredAt?.toISOString().slice(0, 10) ?? null,
   paymentAmount: order.paymentAmount,
+});
+
+const toShipment = (shipment: ShipmentRecord): Shipment => ({
+  shipmentId: shipment.shipmentId,
+  orderId: shipment.orderId,
+  fulfillmentStatus: shipment.fulfillmentStatus,
+  recipientName: shipment.recipientName,
+  recipientPhone: maskPhone(shipment.recipientPhone),
+  postalCode: shipment.postalCode,
+  address1: shipment.address1,
+  address2: shipment.address2,
+  shippedAt: shipment.shippedAt?.toISOString() ?? null,
+  carrier: shipment.carrier,
+  trackingNumber: shipment.trackingNumber,
 });
 
 const toAgent = (agent: AgentRecord): Agent => ({
@@ -135,6 +158,7 @@ const toDetail = (record: TicketRecord): TicketDetailData => ({
   ticket: toTicket(record),
   customer: toCustomer(record.customer),
   order: record.order ? toOrder(record.order) : undefined,
+  shipment: record.order?.shipment ? toShipment(record.order.shipment) : undefined,
   assignee: toAgent(record.assignee),
   histories: record.histories.map(toHistory),
   draft: record.draft?.content ?? "",

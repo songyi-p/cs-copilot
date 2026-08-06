@@ -38,3 +38,16 @@ export function formatDateTime(value: string | null | undefined) {
 
   return `${year}. ${Number(month)}. ${Number(day)}. ${hour}:${minute}`;
 }
+
+export function maskPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length < 7) return value;
+  return `${digits.slice(0, 3)}-****-${digits.slice(-4)}`;
+}
+
+export function maskEmail(value: string) {
+  const [localPart, domain] = value.split("@");
+  if (!localPart || !domain) return value;
+  const visible = localPart.slice(0, Math.min(2, localPart.length));
+  return `${visible}***@${domain}`;
+}

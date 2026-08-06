@@ -1,8 +1,9 @@
 import { Badge } from "@/components/common/Badge";
-import type { ActionHistory, Customer, Order, Ticket } from "@/utils/types";
+import type { ActionHistory, Customer, Order, Shipment, Ticket } from "@/utils/types";
 import {
   aiDecisionLabel,
   categoryLabel,
+  fulfillmentStatusLabel,
   orderStatusLabel,
   statusLabel,
   statusTone,
@@ -19,12 +20,14 @@ export function TicketDetail({
   ticket,
   customer,
   order,
+  shipment,
   histories,
   assigneeName,
 }: {
   ticket: Ticket;
   customer: Customer;
   order?: Order;
+  shipment?: Shipment;
   histories: ActionHistory[];
   assigneeName: string;
 }) {
@@ -86,6 +89,14 @@ export function TicketDetail({
               </dd>
             </div>
             <div className={detailRowClass}>
+              <dt className={termClass}>연락처</dt>
+              <dd className={descriptionClass}>{customer.phone}</dd>
+            </div>
+            <div className={detailRowClass}>
+              <dt className={termClass}>이메일</dt>
+              <dd className={cn(descriptionClass, "break-all")}>{customer.email}</dd>
+            </div>
+            <div className={detailRowClass}>
               <dt className={termClass}>최근 주문</dt>
               <dd className={descriptionClass}>{customer.recentOrderCount}건</dd>
             </div>
@@ -129,23 +140,52 @@ export function TicketDetail({
         <div className="mb-3.75 text-xs font-extrabold max-mobile:mb-4.25 max-mobile:text-[13px]">
           <span className="mr-1.75 text-info-accent">⌁</span> 배송 정보
         </div>
-        {order ? (
-          <div className="grid grid-cols-3 max-mobile:grid-cols-1 max-mobile:gap-3.5 [&>div]:flex [&>div]:flex-col [&>div]:gap-1.75 [&>div]:border-r [&>div]:border-[#edf0f4] [&>div]:pl-3.75 [&>div:first-child]:pl-0 [&>div:last-child]:border-0 max-mobile:[&>div]:border-0 max-mobile:[&>div]:pl-0">
-            <div>
-              <span className="text-[11px] text-term">배송 상태</span>
-              <strong className="text-xs">
-                {orderStatusLabel[order.orderStatus] ?? order.orderStatus}
-              </strong>
+        {order && shipment ? (
+          <dl className="grid grid-cols-2 gap-x-8 max-mobile:grid-cols-1">
+            <div className={detailRowClass}>
+              <dt className={termClass}>출고 상태</dt>
+              <dd className={descriptionClass}>
+                {fulfillmentStatusLabel[shipment.fulfillmentStatus]}
+              </dd>
             </div>
-            <div>
-              <span className="text-[11px] text-term">예상 도착일</span>
-              <strong className="text-xs">{formatDate(order.deliveryExpectedAt)}</strong>
+            <div className={detailRowClass}>
+              <dt className={termClass}>출고일</dt>
+              <dd className={descriptionClass}>{formatDate(shipment.shippedAt)}</dd>
             </div>
-            <div>
-              <span className="text-[11px] text-term">배송 완료일</span>
-              <strong className="text-xs">{formatDate(order.deliveredAt)}</strong>
+            <div className={detailRowClass}>
+              <dt className={termClass}>수령인</dt>
+              <dd className={descriptionClass}>{shipment.recipientName}</dd>
             </div>
-          </div>
+            <div className={detailRowClass}>
+              <dt className={termClass}>수령인 연락처</dt>
+              <dd className={descriptionClass}>{shipment.recipientPhone}</dd>
+            </div>
+            <div className={cn(detailRowClass, "col-span-2 max-mobile:col-span-1")}>
+              <dt className={termClass}>배송지</dt>
+              <dd className={cn(descriptionClass, "max-w-4/5")}>
+                ({shipment.postalCode}) {shipment.address1}
+                {shipment.address2 ? ` ${shipment.address2}` : ""}
+              </dd>
+            </div>
+            <div className={detailRowClass}>
+              <dt className={termClass}>택배사</dt>
+              <dd className={descriptionClass}>{shipment.carrier ?? "-"}</dd>
+            </div>
+            <div className={detailRowClass}>
+              <dt className={termClass}>운송장</dt>
+              <dd className={descriptionClass}>{shipment.trackingNumber ?? "-"}</dd>
+            </div>
+            <div className={detailRowClass}>
+              <dt className={termClass}>예상 도착일</dt>
+              <dd className={descriptionClass}>{formatDate(order.deliveryExpectedAt)}</dd>
+            </div>
+            <div className={detailRowClass}>
+              <dt className={termClass}>배송 완료일</dt>
+              <dd className={descriptionClass}>{formatDate(order.deliveredAt)}</dd>
+            </div>
+          </dl>
+        ) : order ? (
+          <p className="m-0 text-xs text-faint">등록된 배송 정보가 없습니다.</p>
         ) : (
           <p className="m-0 text-xs text-faint">배송 정보가 없습니다.</p>
         )}
