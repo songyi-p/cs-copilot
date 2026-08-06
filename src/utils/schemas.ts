@@ -140,7 +140,6 @@ export const orderContextSchema = z
 
 export const customerFactsSchema = z
   .object({
-    customerIdentified: z.boolean(),
     nameAvailable: z.boolean(),
     phoneAvailable: z.boolean(),
     emailAvailable: z.boolean(),

@@ -280,7 +280,6 @@ export async function getAiTicketContext(
     inquiryContent: record.inquiry,
     ticketCategory: record.category,
     customerFacts: {
-      customerIdentified: true,
       nameAvailable: Boolean(record.customer.name.trim()),
       phoneAvailable: Boolean(record.customer.phone.trim()),
       emailAvailable: Boolean(record.customer.email.trim()),

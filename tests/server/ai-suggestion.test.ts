@@ -37,7 +37,6 @@ const delayedOrder: OrderContext = {
 };
 
 const customerFacts = {
-  customerIdentified: true,
   nameAvailable: true,
   phoneAvailable: true,
   emailAvailable: true,
