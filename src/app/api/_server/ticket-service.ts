@@ -50,6 +50,13 @@ const aiTicketSelect = {
   title: true,
   inquiry: true,
   category: true,
+  customer: {
+    select: {
+      name: true,
+      phone: true,
+      email: true,
+    },
+  },
   order: {
     select: {
       orderId: true,
@@ -59,6 +66,16 @@ const aiTicketSelect = {
       deliveryExpectedAt: true,
       deliveredAt: true,
       paymentAmount: true,
+      shipment: {
+        select: {
+          fulfillmentStatus: true,
+          shippedAt: true,
+          carrier: true,
+          trackingNumber: true,
+          postalCode: true,
+          address1: true,
+        },
+      },
     },
   },
 } satisfies Prisma.TicketSelect;
@@ -76,7 +93,10 @@ type TicketMutationRecord = TicketAccessRecord & {
   version: number;
 };
 
-type AiTicketContext = Pick<AiReq, "inquiryTitle" | "inquiryContent" | "ticketCategory" | "order">;
+type AiTicketContext = Pick<
+  AiReq,
+  "inquiryTitle" | "inquiryContent" | "ticketCategory" | "customerFacts" | "order"
+>;
 
 const toTicket = (ticket: TicketRow): Ticket => ({
   ticketId: ticket.ticketId,
@@ -259,6 +279,15 @@ export async function getAiTicketContext(
     inquiryTitle: record.title,
     inquiryContent: record.inquiry,
     ticketCategory: record.category,
+    customerFacts: {
+      customerIdentified: true,
+      nameAvailable: Boolean(record.customer.name.trim()),
+      phoneAvailable: Boolean(record.customer.phone.trim()),
+      emailAvailable: Boolean(record.customer.email.trim()),
+      shippingAddressAvailable: Boolean(
+        record.order?.shipment?.postalCode.trim() && record.order.shipment.address1.trim(),
+      ),
+    },
     order: record.order
       ? {
           orderId: record.order.orderId,
@@ -268,6 +297,18 @@ export async function getAiTicketContext(
           deliveryExpectedAt: record.order.deliveryExpectedAt?.toISOString().slice(0, 10) ?? null,
           deliveredAt: record.order.deliveredAt?.toISOString().slice(0, 10) ?? null,
           paymentAmount: record.order.paymentAmount,
+          fulfillment: record.order.shipment
+            ? {
+                fulfillmentStatus: record.order.shipment.fulfillmentStatus,
+                shippedAt: record.order.shipment.shippedAt?.toISOString().slice(0, 10) ?? null,
+                carrier: record.order.shipment.carrier,
+                trackingAvailable: Boolean(record.order.shipment.trackingNumber),
+                shippingAddressAvailable: Boolean(
+                  record.order.shipment.postalCode.trim() &&
+                    record.order.shipment.address1.trim(),
+                ),
+              }
+            : null,
         }
       : null,
   };

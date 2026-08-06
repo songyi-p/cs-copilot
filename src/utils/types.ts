@@ -6,6 +6,7 @@ export type {
   AiScore,
   AiSuggestion,
   ApproveTicketInput,
+  CustomerFacts,
   OrderContext,
   OrderFacts,
   PolicyContext,

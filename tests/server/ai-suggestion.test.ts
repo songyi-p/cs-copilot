@@ -17,9 +17,9 @@ import {
   aiReqSchema,
   parseAiOutput,
 } from "@/utils/schemas";
-import type { AiReq } from "@/utils/types";
+import type { AiReq, OrderContext } from "@/utils/types";
 
-const delayedOrder = {
+const delayedOrder: OrderContext = {
   orderId: "ORD-TEST",
   productName: "테스트 상품",
   orderStatus: "IN_TRANSIT",
@@ -27,6 +27,21 @@ const delayedOrder = {
   deliveryExpectedAt: "2026-07-10",
   deliveredAt: null,
   paymentAmount: 10_000,
+  fulfillment: {
+    fulfillmentStatus: "SHIPPED",
+    shippedAt: "2026-07-07",
+    carrier: "테스트택배",
+    trackingAvailable: true,
+    shippingAddressAvailable: true,
+  },
+};
+
+const customerFacts = {
+  customerIdentified: true,
+  nameAvailable: true,
+  phoneAvailable: true,
+  emailAvailable: true,
+  shippingAddressAvailable: true,
 };
 
 test("배송 예정일 경과 일수를 서버 기준일로 계산한다", () => {
@@ -34,7 +49,8 @@ test("배송 예정일 경과 일수를 서버 기준일로 계산한다", () =>
 
   assert.equal(facts.daysPastDeliveryExpected, 8);
   assert.equal(facts.daysSinceDelivered, null);
-  assert.equal(facts.isBeforeShipment, false);
+  assert.equal(facts.fulfillment?.isBeforeShipment, false);
+  assert.equal(facts.fulfillment?.hasShipped, true);
 });
 
 test("유효하지 않은 기준일과 주문 날짜를 명시적으로 거부한다", () => {
@@ -53,6 +69,7 @@ test("AI 요청은 달력상 존재하지 않는 주문 날짜를 거부한다",
     inquiryTitle: "배송 문의",
     inquiryContent: "배송 일정을 확인해 주세요.",
     ticketCategory: "DELIVERY_DELAY",
+    customerFacts,
     order: { ...delayedOrder, deliveryExpectedAt: "2026-02-30" },
     policies: [],
   });
@@ -60,13 +77,40 @@ test("AI 요청은 달력상 존재하지 않는 주문 날짜를 거부한다",
   assert.equal(parsed.success, false);
 });
 
-test("결제 완료와 상품 준비 중 상태를 출고 전으로 분류한다", () => {
-  for (const orderStatus of ["PAID", "PREPARING"]) {
+test("AI 요청의 고객 사실에는 개인정보 원문을 허용하지 않는다", () => {
+  const parsed = aiReqSchema.safeParse({
+    inquiryTitle: "취소 문의",
+    inquiryContent: "출고 전에 취소하고 싶습니다.",
+    ticketCategory: "CANCELLATION",
+    customerFacts: {
+      ...customerFacts,
+      phone: "010-0000-0000",
+    },
+    order: delayedOrder,
+    policies: [],
+  });
+
+  assert.equal(parsed.success, false);
+});
+
+test("미출고와 출고 준비 중 상태를 출고 전으로 분류한다", () => {
+  for (const fulfillmentStatus of ["UNFULFILLED", "PROCESSING"] as const) {
     const facts = deriveOrderFacts(
-      { ...delayedOrder, orderStatus },
+      {
+        ...delayedOrder,
+        fulfillment: {
+          ...delayedOrder.fulfillment,
+          fulfillmentStatus,
+          shippedAt: null,
+          carrier: null,
+          trackingAvailable: false,
+          shippingAddressAvailable: true,
+        },
+      },
       new Date("2026-07-18T00:00:00Z"),
     );
-    assert.equal(facts.isBeforeShipment, true);
+    assert.equal(facts.fulfillment?.isBeforeShipment, true);
+    assert.equal(facts.fulfillment?.hasShipped, false);
   }
 });
 
@@ -75,6 +119,7 @@ test("모델 입력에는 허용된 문의·주문·정책과 서버 파생값�
     inquiryTitle: "배송 지연 환불 문의",
     inquiryContent: "예정일이 지나 환불을 검토해 주세요.",
     ticketCategory: "DELIVERY_DELAY",
+    customerFacts,
     order: delayedOrder,
     policies: [
       {
@@ -87,11 +132,15 @@ test("모델 입력에는 허용된 문의·주문·정책과 서버 파생값�
 
   const context = buildAiContext(req, new Date("2026-07-18T00:00:00Z"));
 
-  assert.deepEqual(Object.keys(context), ["inquiry", "order", "policies"]);
+  assert.deepEqual(Object.keys(context), ["inquiry", "customerFacts", "order", "policies"]);
   assert.equal(context.order?.daysPastDeliveryExpected, 8);
   assert.equal(context.order?.orderStatus, "배송 중");
+  assert.equal(context.order?.fulfillment?.fulfillmentStatus, "출고 완료");
+  assert.equal(context.order?.fulfillment?.isBeforeShipment, false);
   assert.equal(JSON.stringify(context).includes("IN_TRANSIT"), false);
+  assert.equal(JSON.stringify(context).includes("SHIPPED"), false);
   assert.equal(context.inquiry.title, req.inquiryTitle);
+  assert.deepEqual(context.customerFacts, customerFacts);
   assert.deepEqual(context.policies, req.policies);
 });
 

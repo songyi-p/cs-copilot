@@ -39,6 +39,15 @@ export const aiActionSchema = z.enum([
 
 export const aiScoreSchema = z.number().int().min(1).max(5);
 
+export const fulfillmentStatusSchema = z.enum([
+  "UNFULFILLED",
+  "PROCESSING",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+  "RETURNED",
+]);
+
 export const policyRefSchema = z
   .object({
     policyId: z.string().min(1).max(100),
@@ -116,6 +125,26 @@ export const orderContextSchema = z
     deliveryExpectedAt: isoDateSchema.nullable(),
     deliveredAt: isoDateSchema.nullable(),
     paymentAmount: z.number().finite().nonnegative(),
+    fulfillment: z
+      .object({
+        fulfillmentStatus: fulfillmentStatusSchema,
+        shippedAt: isoDateSchema.nullable(),
+        carrier: z.string().trim().min(1).max(100).nullable(),
+        trackingAvailable: z.boolean(),
+        shippingAddressAvailable: z.boolean(),
+      })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+
+export const customerFactsSchema = z
+  .object({
+    customerIdentified: z.boolean(),
+    nameAvailable: z.boolean(),
+    phoneAvailable: z.boolean(),
+    emailAvailable: z.boolean(),
+    shippingAddressAvailable: z.boolean(),
   })
   .strict();
 
@@ -132,7 +161,10 @@ export const orderFactsSchema = orderContextSchema
     evaluatedAt: z.string().trim().min(1).max(100),
     daysPastDeliveryExpected: z.number().int().nonnegative().nullable(),
     daysSinceDelivered: z.number().int().nonnegative().nullable(),
-    isBeforeShipment: z.boolean(),
+    fulfillment: orderContextSchema.shape.fulfillment.unwrap().extend({
+      isBeforeShipment: z.boolean(),
+      hasShipped: z.boolean(),
+    }).nullable(),
   })
   .strict();
 
@@ -141,6 +173,7 @@ export const aiReqSchema = z
     inquiryTitle: z.string().trim().min(1).max(300),
     inquiryContent: z.string().trim().min(1).max(4_000),
     ticketCategory: z.string().trim().min(1).max(100),
+    customerFacts: customerFactsSchema,
     order: orderContextSchema.nullable(),
     policies: z.array(policyContextSchema).max(3),
   })
@@ -183,6 +216,7 @@ export type AiScore = z.infer<typeof aiScoreSchema>;
 export type PolicyRef = z.infer<typeof policyRefSchema>;
 export type AiSuggestion = z.infer<typeof aiSuggestionSchema>;
 export type AiOutput = z.infer<typeof aiOutputSchema>;
+export type CustomerFacts = z.infer<typeof customerFactsSchema>;
 export type OrderContext = z.infer<typeof orderContextSchema>;
 export type OrderFacts = z.infer<typeof orderFactsSchema>;
 export type PolicyContext = z.infer<typeof policyContextSchema>;
