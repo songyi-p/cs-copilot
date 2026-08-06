@@ -67,6 +67,7 @@ seed는 upsert 기반이므로 같은 DB에서 다시 실행할 수 있다. 다�
 
 - `customers.json`
 - `orders.json`
+- `shipments.json`
 - `tickets.json`
 - `action-history.json`
 - `policy-references.json`
@@ -98,11 +99,15 @@ seed는 상담사 3명과 관리자 1명, 각 담당자에게 배정된 데모 �
 - 답변 승인 시 티켓과 `RESPONSE_APPROVED` 이력이 함께 저장되는지 확인
 - 이관 시 현재 목록에서 티켓이 사라지고 새 담당자에게 `IN_REVIEW` 상태로 전달되는지 확인
 - 새 담당자가 이관받은 티켓에서 AI 제안을 다시 받고 초안을 수정·승인할 수 있는지 확인
+- 티켓 상세의 고객 연락처가 마스킹되고 주문별 배송지·출고 상태가 표시되는지 확인
 - 중복 승인·이관 요청이 부분 저장 없이 `409`로 실패하는지 확인
 - 비로그인 요청과 다른 상담사의 티켓 상세 요청이 차단되는지 확인
-- AI 요청에 고객 프로필, 상담사, 처리 이력이 포함되지 않는지 확인
+- AI 요청에 고객 개인정보 원문, 상담사, 처리 이력이 포함되지 않는지 확인
+- AI 요청의 `customerFacts`와 출고 사실이 DB 상태와 일치하는지 확인
 - `npm run db:sync-policies` 실행 후 `PolicySection.embedding`이 모두 채워졌는지 확인
-- `npm run db:verify-policy-search`로 20개 평가 문의의 정책 검색 재현율이 기준선 이상인지 확인
+- `npm run db:verify-policy-search`로 30개 평가 문의의 정책 검색 재현율이 기준선 이상인지 확인
+- `npm run ai:verify-information-requests`로 대표 평가 문의의 AI 답변이 이미 확보된 이름, 연락처,
+  이메일과 배송지를 다시 요청하지 않는지 확인
 
 ## 정책 데이터
 

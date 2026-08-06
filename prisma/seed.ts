@@ -3,6 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import {
   AiDecision,
   CustomerGrade,
+  FulfillmentStatus,
   HistoryEventType,
   OrderStatus,
   PrismaClient,
@@ -13,6 +14,7 @@ import actionHistoryData from "@/data/action-history.json";
 import customerData from "@/data/customers.json";
 import orderData from "@/data/orders.json";
 import policyReferenceData from "@/data/policy-references.json";
+import shipmentData from "@/data/shipments.json";
 import ticketData from "@/data/tickets.json";
 
 const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
@@ -149,6 +151,23 @@ async function seed() {
     });
   }
 
+  for (const shipment of shipmentData) {
+    const values = {
+      ...shipment,
+      fulfillmentStatus: parseEnum(
+        FulfillmentStatus,
+        shipment.fulfillmentStatus,
+        "Shipment.fulfillmentStatus",
+      ),
+      shippedAt: parseOptionalDate(shipment.shippedAt, "Shipment.shippedAt"),
+    };
+    await prisma.shipment.upsert({
+      where: { shipmentId: shipment.shipmentId },
+      update: values,
+      create: values,
+    });
+  }
+
   for (const [index, ticket] of ticketData.entries()) {
     const values = {
       ...ticket,
@@ -202,7 +221,7 @@ async function seed() {
 seed()
   .then(() => {
     console.info(
-      `Seeded ${customerData.length} customers, ${orderData.length} orders, ${ticketData.length} tickets, ${actionHistoryData.length} histories.`,
+      `Seeded ${customerData.length} customers, ${orderData.length} orders, ${shipmentData.length} shipments, ${ticketData.length} tickets, ${actionHistoryData.length} histories.`,
     );
   })
   .catch((error: unknown) => {

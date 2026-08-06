@@ -38,6 +38,7 @@ export function useTicketQuery(currentAgent: Agent) {
     ticket,
     customer: detail?.customer,
     order: detail?.order,
+    shipment: detail?.shipment,
     savedDraft: detail?.draft ?? "",
     assignee: detail?.assignee,
     ticketHistory,

@@ -36,7 +36,7 @@ export function Dialog({
       <section
         className={cn(
           "w-full max-w-100 rounded-xl bg-white p-6 shadow-[0_20px_60px_#17202d33]",
-          className
+          className,
         )}
         role="dialog"
         aria-modal="true"
@@ -50,8 +50,8 @@ export function Dialog({
           <p
             id={descId}
             className={cn(
-              "text-xs leading-[1.6] text-muted",
-              children ? "mb-5" : "mb-6"
+              "whitespace-pre-line text-xs leading-[1.6] text-muted",
+              children ? "mb-5" : "mb-6",
             )}
           >
             {description}

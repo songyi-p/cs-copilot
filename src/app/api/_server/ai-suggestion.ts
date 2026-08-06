@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
 import { ZodError } from "zod";
-import { orderStatusLabel } from "@/utils/constants";
+import { fulfillmentStatusLabel, orderStatusLabel } from "@/utils/constants";
 import {
   MAX_MISSING_INFO,
   MAX_POLICY_REASON_LEN,
@@ -19,12 +19,14 @@ import {
 } from "@/utils/schemas";
 
 const DEFAULT_MODEL = "gpt-5.4-nano";
-const PROMPT_CACHE_KEY = "cs-copilot-ai-suggestion-v6";
+const PROMPT_CACHE_KEY = "cs-copilot-ai-suggestion-v7";
 
 const systemPrompt = `당신은 쇼핑몰 고객센터 담당자를 돕는 AI 코파일럿입니다. 제공된 고객 문의, 주문 정보, 정책 섹션만 근거로 고객 답변 초안과 다음 처리안을 제안하세요. 정책 조건과 주문 사실을 대조하고, 판단에 부족한 정보를 구체적으로 밝히세요.
 
 안전 원칙:
 - 입력에 없는 고객 정보, 재고, 배송 추적, 증빙 결과, 정책을 추측하지 마세요.
+- customerFacts에서 available이 true인 이름·연락처·이메일·배송지는 고객에게 다시 요청하거나 missingInformation에 포함하지 마세요. 실제 개인정보 값은 추측하지 마세요.
+- 주문의 fulfillment를 출고 판단의 기준으로 사용하세요. isBeforeShipment가 true이면 출고 여부를 다시 확인해 달라고 요청하지 마세요.
 - 환불·취소·교환·쿠폰 지급이 승인 또는 실행된 것처럼 말하지 마세요.
 - 영문 상태 코드·JSON 필드명 대신 자연스러운 한국어 업무 표현을 사용하세요.
 - policyReferences는 실제 사용한 전달 정책의 policyId·section을 그대로 복사해 최대 ${MAX_POLICY_REFS}개 작성하고, reason은 한 문장 ${MAX_POLICY_REASON_LEN}자 이내로 작성하세요.
@@ -75,7 +77,18 @@ export const deriveOrderFacts = (
     daysSinceDelivered: order.deliveredAt
       ? elapsedCalendarDays(order.deliveredAt, evaluatedAt)
       : null,
-    isBeforeShipment: order.orderStatus === "PAID" || order.orderStatus === "PREPARING",
+    fulfillment: order.fulfillment
+      ? {
+          ...order.fulfillment,
+          isBeforeShipment:
+            order.fulfillment.fulfillmentStatus === "UNFULFILLED" ||
+            order.fulfillment.fulfillmentStatus === "PROCESSING",
+          hasShipped:
+            order.fulfillment.fulfillmentStatus === "SHIPPED" ||
+            order.fulfillment.fulfillmentStatus === "DELIVERED" ||
+            order.fulfillment.fulfillmentStatus === "RETURNED",
+        }
+      : null,
   };
 };
 
@@ -91,10 +104,19 @@ export const buildAiContext = (
       content: req.inquiryContent,
       category: req.ticketCategory,
     },
+    customerFacts: req.customerFacts,
     order: order
       ? {
           ...order,
           orderStatus: orderStatusLabel[order.orderStatus] ?? order.orderStatus,
+          fulfillment: order.fulfillment
+            ? {
+                ...order.fulfillment,
+                fulfillmentStatus:
+                  fulfillmentStatusLabel[order.fulfillment.fulfillmentStatus] ??
+                  order.fulfillment.fulfillmentStatus,
+              }
+            : null,
         }
       : null,
     policies: req.policies,

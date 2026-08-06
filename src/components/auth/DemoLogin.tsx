@@ -6,23 +6,14 @@ import { Button } from "@/components/common/Button";
 import { agentRoleLabel } from "@/utils/constants";
 import type { Agent } from "@/utils/types";
 
-const initialState: DemoLoginState = {
-  error: "",
-};
+const initialState: DemoLoginState = { error: "" };
 
 export function DemoLogin({ agents }: { agents: Agent[] }) {
-  const [state, formAction, pending] = useActionState(
-    startDemoSession,
-    initialState
-  );
+  const [state, formAction, pending] = useActionState(startDemoSession, initialState);
   const [selectedAgentId, setSelectedAgentId] = useState(
-    agents.find((agent) => agent.agentId === "agent-yoon")?.agentId ??
-      agents[0]?.agentId ??
-      ""
+    agents.find((agent) => agent.agentId === "agent-yoon")?.agentId ?? agents[0]?.agentId ?? "",
   );
-  const selectedAgent = agents.find(
-    (agent) => agent.agentId === selectedAgentId
-  );
+  const selectedAgent = agents.find((agent) => agent.agentId === selectedAgentId);
 
   return (
     <main className="grid min-h-dvh place-items-center bg-canvas px-5 py-10">
@@ -43,10 +34,7 @@ export function DemoLogin({ agents }: { agents: Agent[] }) {
           </p>
         </div>
 
-        <label
-          className="mb-2 block text-[11px] font-extrabold text-label"
-          htmlFor="demo-agent"
-        >
+        <label className="mb-2 block text-[11px] font-extrabold text-label" htmlFor="demo-agent">
           데모 계정 선택
         </label>
         <div className="relative mb-3">
@@ -87,9 +75,7 @@ export function DemoLogin({ agents }: { agents: Agent[] }) {
               {selectedAgent?.name ?? "계정을 선택해 주세요"}
             </strong>
             <span className="text-[11px] text-muted">
-              고객 지원{" "}
-              {selectedAgent ? agentRoleLabel[selectedAgent.role] : "계정"} ·
-              데모 계정
+              고객 지원 {selectedAgent ? agentRoleLabel[selectedAgent.role] : "계정"} · 데모 계정
             </span>
           </div>
         </div>

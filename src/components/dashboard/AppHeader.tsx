@@ -8,19 +8,13 @@ import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { agentRoleLabel } from "@/utils/constants";
 import type { Agent } from "@/utils/types";
 
-export function AppHeader({
-  agent,
-  agents,
-}: {
-  agent: Agent;
-  agents: Agent[];
-}) {
+export function AppHeader({ agent, agents }: { agent: Agent; agents: Agent[] }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [selectedAgent, setSelectedAgent] = useState<Agent | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const otherAgents = agents.filter(
-    (item) => item.agentId !== agent.agentId && item.name !== agent.name
+    (item) => item.agentId !== agent.agentId && item.name !== agent.name,
   );
 
   useEffect(() => {
@@ -63,10 +57,7 @@ export function AppHeader({
         <div className="text-[13px] font-semibold text-[#d7ddea] max-mobile:hidden">
           고객 지원 운영
         </div>
-        <div
-          ref={menuRef}
-          className="relative flex items-center gap-2.25 text-[11px]"
-        >
+        <div ref={menuRef} className="relative flex items-center gap-2.25 text-[11px]">
           <button
             type="button"
             className="flex items-center gap-2.25 rounded-md p-1 text-white hover:bg-white/10"
@@ -134,9 +125,7 @@ export function AppHeader({
                   </button>
                 ))
               ) : (
-                <p className="m-0 px-3 py-2 text-xs text-muted">
-                  변경 가능한 상담사가 없습니다.
-                </p>
+                <p className="m-0 px-3 py-2 text-xs text-muted">변경 가능한 상담사가 없습니다.</p>
               )}
             </div>
           )}
@@ -145,12 +134,8 @@ export function AppHeader({
       <ConfirmDialog
         open={Boolean(selectedAgent)}
         title="계정 변경"
-        description={`${agent.name} ${
-          agentRoleLabel[agent.role]
-        } 계정을 로그아웃하고 ${
-          selectedAgent
-            ? `${selectedAgent.name} ${agentRoleLabel[selectedAgent.role]}`
-            : ""
+        description={`${agent.name} ${agentRoleLabel[agent.role]} 계정을 로그아웃하고,\n ${
+          selectedAgent ? `${selectedAgent.name} ${agentRoleLabel[selectedAgent.role]}` : ""
         } 계정으로 로그인하시겠습니까?`}
         confirmLabel="확인"
         onCancel={() => setSelectedAgent(null)}

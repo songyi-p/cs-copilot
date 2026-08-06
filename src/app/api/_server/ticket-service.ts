@@ -4,6 +4,7 @@ import {
   type Agent as AgentRecord,
   type Customer as CustomerRecord,
   type Order as OrderRecord,
+  type Shipment as ShipmentRecord,
   type Ticket as TicketRow,
 } from "@prisma/client";
 import { aiActionLabel } from "@/utils/constants";
@@ -17,18 +18,24 @@ import type {
   MutationResult,
   Order,
   SaveDraftInput,
+  Shipment,
   Ticket,
   TicketDetailData,
   TicketListData,
   TransferTicketInput,
 } from "@/utils/types";
+import { maskEmail, maskPhone } from "@/utils/formatters";
 import type { CurrentAgent } from "../_server/current-agent";
 import { ServerError } from "../_server/errors";
 import { prisma } from "../_server/prisma";
 
 const ticketInclude = {
   customer: true,
-  order: true,
+  order: {
+    include: {
+      shipment: true,
+    },
+  },
   assignee: true,
   draft: true,
   histories: {
@@ -43,6 +50,13 @@ const aiTicketSelect = {
   title: true,
   inquiry: true,
   category: true,
+  customer: {
+    select: {
+      name: true,
+      phone: true,
+      email: true,
+    },
+  },
   order: {
     select: {
       orderId: true,
@@ -52,6 +66,16 @@ const aiTicketSelect = {
       deliveryExpectedAt: true,
       deliveredAt: true,
       paymentAmount: true,
+      shipment: {
+        select: {
+          fulfillmentStatus: true,
+          shippedAt: true,
+          carrier: true,
+          trackingNumber: true,
+          postalCode: true,
+          address1: true,
+        },
+      },
     },
   },
 } satisfies Prisma.TicketSelect;
@@ -69,7 +93,10 @@ type TicketMutationRecord = TicketAccessRecord & {
   version: number;
 };
 
-type AiTicketContext = Pick<AiReq, "inquiryTitle" | "inquiryContent" | "ticketCategory" | "order">;
+type AiTicketContext = Pick<
+  AiReq,
+  "inquiryTitle" | "inquiryContent" | "ticketCategory" | "customerFacts" | "order"
+>;
 
 const toTicket = (ticket: TicketRow): Ticket => ({
   ticketId: ticket.ticketId,
@@ -86,6 +113,8 @@ const toTicket = (ticket: TicketRow): Ticket => ({
 const toCustomer = (customer: CustomerRecord): Customer => ({
   customerId: customer.customerId,
   name: customer.name,
+  phone: maskPhone(customer.phone),
+  email: maskEmail(customer.email),
   grade: customer.grade,
   recentOrderCount: customer.recentOrderCount,
   recentCsCount: customer.recentCsCount,
@@ -100,6 +129,20 @@ const toOrder = (order: OrderRecord): Order => ({
   deliveryExpectedAt: order.deliveryExpectedAt?.toISOString().slice(0, 10) ?? null,
   deliveredAt: order.deliveredAt?.toISOString().slice(0, 10) ?? null,
   paymentAmount: order.paymentAmount,
+});
+
+const toShipment = (shipment: ShipmentRecord): Shipment => ({
+  shipmentId: shipment.shipmentId,
+  orderId: shipment.orderId,
+  fulfillmentStatus: shipment.fulfillmentStatus,
+  recipientName: shipment.recipientName,
+  recipientPhone: maskPhone(shipment.recipientPhone),
+  postalCode: shipment.postalCode,
+  address1: shipment.address1,
+  address2: shipment.address2,
+  shippedAt: shipment.shippedAt?.toISOString() ?? null,
+  carrier: shipment.carrier,
+  trackingNumber: shipment.trackingNumber,
 });
 
 const toAgent = (agent: AgentRecord): Agent => ({
@@ -135,6 +178,7 @@ const toDetail = (record: TicketRecord): TicketDetailData => ({
   ticket: toTicket(record),
   customer: toCustomer(record.customer),
   order: record.order ? toOrder(record.order) : undefined,
+  shipment: record.order?.shipment ? toShipment(record.order.shipment) : undefined,
   assignee: toAgent(record.assignee),
   histories: record.histories.map(toHistory),
   draft: record.draft?.content ?? "",
@@ -235,6 +279,14 @@ export async function getAiTicketContext(
     inquiryTitle: record.title,
     inquiryContent: record.inquiry,
     ticketCategory: record.category,
+    customerFacts: {
+      nameAvailable: Boolean(record.customer.name.trim()),
+      phoneAvailable: Boolean(record.customer.phone.trim()),
+      emailAvailable: Boolean(record.customer.email.trim()),
+      shippingAddressAvailable: Boolean(
+        record.order?.shipment?.postalCode.trim() && record.order.shipment.address1.trim(),
+      ),
+    },
     order: record.order
       ? {
           orderId: record.order.orderId,
@@ -244,6 +296,18 @@ export async function getAiTicketContext(
           deliveryExpectedAt: record.order.deliveryExpectedAt?.toISOString().slice(0, 10) ?? null,
           deliveredAt: record.order.deliveredAt?.toISOString().slice(0, 10) ?? null,
           paymentAmount: record.order.paymentAmount,
+          fulfillment: record.order.shipment
+            ? {
+                fulfillmentStatus: record.order.shipment.fulfillmentStatus,
+                shippedAt: record.order.shipment.shippedAt?.toISOString().slice(0, 10) ?? null,
+                carrier: record.order.shipment.carrier,
+                trackingAvailable: Boolean(record.order.shipment.trackingNumber),
+                shippingAddressAvailable: Boolean(
+                  record.order.shipment.postalCode.trim() &&
+                    record.order.shipment.address1.trim(),
+                ),
+              }
+            : null,
         }
       : null,
   };

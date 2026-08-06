@@ -6,6 +6,7 @@ export type {
   AiScore,
   AiSuggestion,
   ApproveTicketInput,
+  CustomerFacts,
   OrderContext,
   OrderFacts,
   PolicyContext,
@@ -36,6 +37,8 @@ export type Agent = {
 export type Customer = {
   customerId: string;
   name: string;
+  phone: string;
+  email: string;
   grade: string;
   recentOrderCount: number;
   recentCsCount: number;
@@ -50,6 +53,26 @@ export type Order = {
   deliveryExpectedAt: string | null;
   deliveredAt: string | null;
   paymentAmount: number;
+};
+
+export type Shipment = {
+  shipmentId: string;
+  orderId: string;
+  fulfillmentStatus:
+    | "UNFULFILLED"
+    | "PROCESSING"
+    | "SHIPPED"
+    | "DELIVERED"
+    | "CANCELLED"
+    | "RETURNED";
+  recipientName: string;
+  recipientPhone: string;
+  postalCode: string;
+  address1: string;
+  address2: string | null;
+  shippedAt: string | null;
+  carrier: string | null;
+  trackingNumber: string | null;
 };
 
 export type PolicySearchItem = {
@@ -97,6 +120,7 @@ export type TicketDetailData = {
   ticket: Ticket;
   customer: Customer;
   order?: Order;
+  shipment?: Shipment;
   assignee: Agent;
   histories: ActionHistory[];
   draft: string;

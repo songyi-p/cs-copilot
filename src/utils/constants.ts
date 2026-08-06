@@ -1,4 +1,4 @@
-import type { ActionHistory, Agent, AiAction, AiScore } from "@/utils/types";
+import type { ActionHistory, Agent, AiAction, AiScore, Shipment } from "@/utils/types";
 
 export const agentRoleLabel: Record<Agent["role"], string> = {
   AGENT: "상담사",
@@ -34,6 +34,15 @@ export const orderStatusLabel: Record<string, string> = {
   DELIVERED: "배송 완료",
   CANCELLED: "주문 취소",
   REFUNDED: "환불 완료",
+};
+
+export const fulfillmentStatusLabel: Record<Shipment["fulfillmentStatus"], string> = {
+  UNFULFILLED: "출고 전",
+  PROCESSING: "출고 준비 중",
+  SHIPPED: "출고 완료",
+  DELIVERED: "배송 완료",
+  CANCELLED: "출고 취소",
+  RETURNED: "반송 완료",
 };
 
 export const aiDecisionLabel: Record<

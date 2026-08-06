@@ -4,16 +4,12 @@ import { z } from "zod";
 import {
   aiSuggestionSchema,
   type AiSuggestion,
-  type AiReq,
 } from "@/utils/schemas";
 import type {
   Agent,
   ApproveTicketInput,
   MutationResult,
-  Order,
-  PolicySearchResult,
   SaveDraftInput,
-  Ticket,
   TicketDetailData,
   TicketListData,
   TransferTicketInput,
@@ -101,32 +97,6 @@ const toRequestError = (error: unknown, fallback: string) => {
     ? error
     : new RequestError(fallback, "UNKNOWN_REQUEST_ERROR", { cause: error });
 };
-
-export const buildAiReq = (
-  ticket: Ticket,
-  order: Order | undefined,
-  policies: PolicySearchResult[]
-): AiReq => ({
-  inquiryTitle: ticket.title,
-  inquiryContent: ticket.inquiry,
-  ticketCategory: ticket.category,
-  order: order
-    ? {
-        orderId: order.orderId,
-        productName: order.productName,
-        orderStatus: order.orderStatus,
-        orderedAt: order.orderedAt,
-        deliveryExpectedAt: order.deliveryExpectedAt,
-        deliveredAt: order.deliveredAt,
-        paymentAmount: order.paymentAmount,
-      }
-    : null,
-  policies: policies.map(({ policyId, section, content }) => ({
-    policyId,
-    section,
-    content,
-  })),
-});
 
 const parseAiStreamEvent = (line: string): AiStreamEvent => {
   let event: unknown;
