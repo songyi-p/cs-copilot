@@ -60,7 +60,7 @@ export function TicketList({
       />
       <div className="min-h-0 flex-1 overflow-y-auto max-mobile:flex max-mobile:overflow-auto">
         {tickets.length === 0 && searchTerm.trim() && !isSearching && (
-          <div className="w-full border-t border-[#f0f2f5] px-5 py-8 text-center">
+          <div className="w-full border-t border-border-subtle px-5 py-8 text-center">
             <p className="text-xs font-semibold text-[#697589]">검색 결과가 없습니다</p>
             <p className="mt-1.5 text-[10px] leading-4 text-muted">
               문의 번호, 고객명 또는 문의 내용으로 다시 검색해 보세요.
@@ -72,7 +72,7 @@ export function TicketList({
           return (
             <button
               className={cn(
-                "w-full border-0 border-t border-[#f0f2f5] bg-white px-4.5 pt-3 pb-2.75 text-left text-inherit max-mobile:min-w-57.5 max-mobile:border-b max-mobile:border-b-line max-mobile:px-5 max-mobile:pt-3.5 max-mobile:pb-3.25",
+                "w-full border-0 border-t border-border-subtle bg-white px-4.5 pt-3 pb-2.75 text-left text-inherit max-mobile:min-w-57.5 max-mobile:border-b max-mobile:border-b-line max-mobile:px-5 max-mobile:pt-3.5 max-mobile:pb-3.25",
                 ticket.ticketId === selectedId && "border-l-3 border-l-brand bg-[#f0f3ff] pl-3.75 max-mobile:pl-4.25"
               )}
               onClick={() => onSelect(ticket)}

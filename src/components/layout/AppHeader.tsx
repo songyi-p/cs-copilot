@@ -54,9 +54,7 @@ export function AppHeader({ agent, agents }: { agent: Agent; agents: Agent[] }) 
           <span className="text-lg text-ai max-mobile:text-xl">✦</span>
           <span>CS Copilot</span>
         </div>
-        <div className="text-[13px] font-semibold text-[#d7ddea] max-mobile:hidden">
-          고객 지원 운영
-        </div>
+        <div className="text-[13px] font-semibold max-mobile:hidden">고객 지원 운영</div>
         <div ref={menuRef} className="relative flex items-center gap-2.25 text-[11px]">
           <button
             type="button"
@@ -65,14 +63,14 @@ export function AppHeader({ agent, agents }: { agent: Agent; agents: Agent[] }) 
             aria-expanded={isMenuOpen}
             aria-haspopup="menu"
           >
-            <span className="grid size-6.5 place-items-center rounded-full bg-[#e2a570] font-extrabold text-[#482e20] max-mobile:size-7.25">
+            <span className="grid size-6.5 place-items-center rounded-full bg-avatar-bg font-extrabold text-avatar-ink max-mobile:size-7.25">
               {agent.name.slice(0, 1)}
             </span>
             <span className="max-mobile:hidden">
               {agent.name} {agentRoleLabel[agent.role]}
             </span>
             <svg
-              className={`size-3 text-[#b9c5dc] transition-transform ${
+              className={`size-3 text-header-muted transition-transform ${
                 isMenuOpen ? "rotate-180" : ""
               }`}
               viewBox="0 0 12 12"
@@ -88,7 +86,7 @@ export function AppHeader({ agent, agents }: { agent: Agent; agents: Agent[] }) 
               />
             </svg>
           </button>
-          <span className="ml-1 text-[10px] text-[#b9c5dc] max-mobile:hidden">
+          <span className="ml-1 text-[10px] text-header-muted max-mobile:hidden">
             <span className="text-[#68d4a8]">●</span> 온라인
           </span>
           <form action={endDemoSession}>
@@ -96,14 +94,14 @@ export function AppHeader({ agent, agents }: { agent: Agent; agents: Agent[] }) 
               variant="ghost"
               size="sm"
               type="submit"
-              className="ml-1 border-[#43506a] bg-transparent px-1.75 py-0.75 text-[9px] text-[#d7ddea] max-mobile:px-2 max-mobile:py-1 max-mobile:text-[10px]"
+              className="ml-1 border-[#43506a] bg-transparent px-1.75 py-0.75 text-[9px] text-header-text max-mobile:px-2 max-mobile:py-1 max-mobile:text-[10px]"
             >
               로그아웃
             </Button>
           </form>
           {isMenuOpen && (
             <div
-              className="absolute top-[calc(100%+8px)] right-0 z-50 min-w-42 rounded-lg border border-line bg-white p-1.5 text-ink shadow-[0_12px_32px_#10182b33]"
+              className="absolute top-[calc(100%+8px)] right-0 z-50 min-w-42 rounded-lg border border-line bg-white p-1.5 text-ink shadow-menu"
               role="menu"
             >
               {otherAgents.length ? (
@@ -118,7 +116,7 @@ export function AppHeader({ agent, agents }: { agent: Agent; agents: Agent[] }) 
                       setSelectedAgent(item);
                     }}
                   >
-                    <span className="grid size-6 place-items-center rounded-full bg-[#f1c9a7] text-[10px] font-extrabold text-[#482e20]">
+                    <span className="grid size-6 place-items-center rounded-full bg-[#f1c9a7] text-[10px] font-extrabold text-avatar-ink">
                       {item.name.slice(0, 1)}
                     </span>
                     {item.name} {agentRoleLabel[item.role]}

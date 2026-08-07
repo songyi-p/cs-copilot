@@ -217,7 +217,7 @@ export function TicketDetail({
             <div className="space-y-3">
               {histories.map((history) => (
                 <div
-                  className="rounded-md border border-[#edf0f4] bg-[#fbfcff] p-3.5"
+                  className="rounded-md border border-[#edf0f4] bg-surface-subtle p-3.5"
                   key={history.historyId}
                 >
                   <div className="mb-2 flex items-start justify-between gap-3">

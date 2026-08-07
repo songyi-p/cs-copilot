@@ -17,7 +17,7 @@ export function DemoLogin({ agents }: { agents: Agent[] }) {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-canvas px-5 py-10">
-      <section className="select-none w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-[0_24px_70px_#23304a14] max-mobile:p-6">
+      <section className="select-none w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-login max-mobile:p-6">
         <div className="mb-8">
           <div className="mb-5 flex items-center gap-2.5 text-base font-extrabold text-navy">
             <span className="text-xl text-[#826ee0]">✦</span>
@@ -40,7 +40,7 @@ export function DemoLogin({ agents }: { agents: Agent[] }) {
         <div className="relative mb-3">
           <select
             id="demo-agent"
-            className="w-full cursor-pointer appearance-none rounded-md border border-[#dce2ea] bg-white px-3.5 py-2.75 pr-11 text-sm font-semibold text-ink outline-[#7389e8]"
+            className="w-full cursor-pointer appearance-none rounded-md border border-border-control bg-white px-3.5 py-2.75 pr-11 text-sm font-semibold text-ink outline-focus"
             value={selectedAgentId}
             onChange={(event) => setSelectedAgentId(event.target.value)}
           >
@@ -67,7 +67,7 @@ export function DemoLogin({ agents }: { agents: Agent[] }) {
         </div>
 
         <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#e4e8f1] bg-[#f8faff] p-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#e2a570] text-sm font-extrabold text-[#482e20]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-avatar-bg text-sm font-extrabold text-avatar-ink">
             {selectedAgent?.name.slice(0, 1) ?? "-"}
           </span>
           <div>
@@ -82,7 +82,7 @@ export function DemoLogin({ agents }: { agents: Agent[] }) {
 
         {state.error && (
           <p
-            className="mb-4 rounded-md border border-[#f0cccc] bg-[#fff7f7] px-3.5 py-3 text-xs font-semibold text-status-escalated"
+            className="mb-4 rounded-md border border-danger-border bg-danger-surface px-3.5 py-3 text-xs font-semibold text-status-escalated"
             role="alert"
           >
             {state.error}

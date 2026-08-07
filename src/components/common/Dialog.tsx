@@ -27,7 +27,7 @@ export function Dialog({
 
   return (
     <div
-      className="fixed inset-0 z-40 grid place-items-center bg-[#17202d66] px-4"
+      className="fixed inset-0 z-40 grid place-items-center bg-overlay px-4"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -35,7 +35,7 @@ export function Dialog({
     >
       <section
         className={cn(
-          "w-full max-w-100 rounded-xl bg-white p-6 shadow-[0_20px_60px_#17202d33]",
+          "w-full max-w-100 rounded-xl bg-white p-6 shadow-dialog",
           className,
         )}
         role="dialog"

@@ -24,7 +24,7 @@ export function InactiveAiAssistant({
         </Badge>
       </div>
 
-      <div className="mb-5 rounded-md border border-[#dce2ea] bg-[#f7f9fc] px-3.5 py-3 text-xs leading-[1.6] text-muted">
+      <div className="mb-5 rounded-md border border-border-control bg-[#f7f9fc] px-3.5 py-3 text-xs leading-[1.6] text-muted">
         {isResolved
           ? "처리가 완료되어 새로운 AI 제안을 요청하지 않습니다."
           : "담당자에게 이관되어 새로운 AI 제안을 요청하지 않습니다."}
@@ -36,13 +36,13 @@ export function InactiveAiAssistant({
         </div>
         {response ? (
           <textarea
-            className="min-h-54 w-full resize-y rounded-md border border-[#dce2ea] bg-[#f3f5f8] p-3 text-[11px] leading-[1.65] text-[#344052] outline-none select-text max-mobile:min-h-60 max-mobile:p-3.25 max-mobile:text-xs max-mobile:leading-[1.7]"
+            className="min-h-54 w-full resize-y rounded-md border border-border-control bg-surface-disabled p-3 text-[11px] leading-[1.65] text-field-ink outline-none select-text max-mobile:min-h-60 max-mobile:p-3.25 max-mobile:text-xs max-mobile:leading-[1.7]"
             value={response}
             aria-label={isResolved ? "최종 답변" : "이관된 답변 초안"}
             readOnly
           />
         ) : (
-          <p className="m-0 rounded-md border border-dashed border-[#dce2ea] bg-[#fbfcff] px-3.5 py-5 text-xs text-faint">
+          <p className="m-0 rounded-md border border-dashed border-border-control bg-surface-subtle px-3.5 py-5 text-xs text-faint">
             저장된 답변 내용이 없습니다.
           </p>
         )}

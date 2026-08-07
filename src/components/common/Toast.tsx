@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { cn } from "@/utils/lib";
 
 type ToastProps = {
   message: string;
@@ -9,8 +10,8 @@ type ToastProps = {
 
 const toneStyles = {
   success: "border-[#cde8dc] text-[#348264]",
-  info: "border-[#d8e0fb] text-[#526ad0]",
-  error: "border-[#f0cccc] text-status-escalated",
+  info: "border-[#d8e0fb] text-status-open",
+  error: "border-danger-border text-status-escalated",
 };
 
 export function Toast({ message, tone = "success", duration = 2500, onClose }: ToastProps) {
@@ -25,7 +26,10 @@ export function Toast({ message, tone = "success", duration = 2500, onClose }: T
 
   return (
     <div
-      className={`fixed top-5 left-1/2 z-50 -translate-x-1/2 rounded-lg border bg-white px-4 py-3 text-xs font-bold shadow-[0_8px_28px_#23304a24] ${toneStyles[tone]}`}
+      className={cn(
+        "fixed top-5 left-1/2 z-50 -translate-x-1/2 rounded-lg border bg-white px-4 py-3 text-xs font-bold shadow-toast",
+        toneStyles[tone],
+      )}
       role="status"
       aria-live="polite"
     >

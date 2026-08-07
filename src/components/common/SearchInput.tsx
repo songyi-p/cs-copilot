@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import { cn } from "@/utils/lib";
 
 export function SearchInput({
@@ -42,9 +43,10 @@ export function SearchInput({
         className="min-w-0 flex-1 border-0 bg-transparent text-[11px] text-[#43464a] outline-none placeholder:text-[#898d96] max-mobile:text-xs [&::-webkit-search-cancel-button]:hidden"
       />
       {isLoading && (
-        <span
+        <LoadingSpinner
           aria-label="검색 중"
-          className="size-3 animate-spin rounded-full border-2 border-[#c9d1df] border-t-brand"
+          size="sm"
+          className="border-t-brand"
         />
       )}
       {!isLoading && value && (

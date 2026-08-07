@@ -3,8 +3,8 @@ import { cn } from "@/utils/lib";
 
 const variantStyle = {
   primary:
-    "border-action-primary bg-action-primary text-white disabled:border-[#aab3c5] disabled:bg-[#aab3c5]",
-  secondary: "border-[#dbe1e9] bg-white text-[#536173]",
+    "border-action-primary bg-action-primary text-white disabled:border-action-disabled disabled:bg-action-disabled",
+  secondary: "border-border-field bg-white text-[#536173]",
   accent: "border-[#d6cdf6] bg-[#fbfaff] text-[#6250bb]",
   ghost: "border-line bg-white text-[#778398]",
 };

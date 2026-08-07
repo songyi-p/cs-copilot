@@ -50,7 +50,7 @@ export function TransferDialog({
       <label className="mb-4 block text-xs font-bold text-label">
         새 담당자
         <select
-          className="mt-2 w-full rounded-md border border-[#dbe1e9] bg-white px-3 py-2.5 text-xs text-ink"
+          className="mt-2 w-full rounded-md border border-border-field bg-white px-3 py-2.5 text-xs text-ink"
           value={agentId}
           onChange={(event) => setAgentId(event.target.value)}
           disabled={agents.length === 0}
@@ -65,7 +65,7 @@ export function TransferDialog({
       <label className="mb-6 block text-xs font-bold text-label">
         이관 메모 <span className="font-normal text-faint">(선택)</span>
         <textarea
-          className="mt-2 min-h-22 w-full resize-y rounded-md border border-[#dbe1e9] p-3 text-xs font-normal text-ink"
+          className="mt-2 min-h-22 w-full resize-y rounded-md border border-border-field p-3 text-xs font-normal text-ink"
           value={note}
           onChange={(event) => setNote(event.target.value)}
           placeholder="새 담당자가 참고할 내용을 입력하세요."

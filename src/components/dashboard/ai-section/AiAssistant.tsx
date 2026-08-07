@@ -1,5 +1,6 @@
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import type { AiScore, AiSuggestion } from "@/utils/schemas";
 import { aiActionLabel, aiScoreLabel } from "@/utils/constants";
 import { cn } from "@/utils/lib";
@@ -9,8 +10,8 @@ const scoreStyles: Record<AiScore, string> = {
   1: "bg-status-escalated-bg text-status-escalated",
   2: "bg-status-escalated-bg text-status-escalated",
   3: "bg-status-review-bg text-status-review",
-  4: "bg-[#e8f7f0] text-[#3c8a6a]",
-  5: "bg-[#e8f7f0] text-[#2f7659]",
+  4: "bg-success-surface text-success-ink",
+  5: "bg-success-surface text-[#2f7659]",
 };
 
 export function AiAssistant({
@@ -59,7 +60,7 @@ export function AiAssistant({
         </p>
       )}
       {status === "error" && (
-        <div className="mb-5 rounded-md border border-[#f0cccc] bg-[#fff7f7] px-3.5 py-3">
+        <div className="mb-5 rounded-md border border-danger-border bg-danger-surface px-3.5 py-3">
           <p className="m-0 text-xs font-semibold text-status-escalated">{error}</p>
           <Button className="mt-2 border-[#e2b6b6] px-2.5 py-1.5 text-[11px] text-status-escalated" onClick={onRetry}>
             다시 시도
@@ -90,13 +91,13 @@ export function AiAssistant({
           )}
         </div>
         {!canEdit && (
-          <p className="mb-2.5 rounded-md bg-status-review-bg px-3 py-2 text-[11px] font-semibold text-[#8b641d]">
+          <p className="mb-2.5 rounded-md bg-status-review-bg px-3 py-2 text-[11px] font-semibold text-warning-ink">
             현재 담당자만 답변을 수정하고 승인할 수 있습니다.
           </p>
         )}
         <div className="relative">
           <textarea
-            className="block min-h-40 w-full resize-y rounded-md border border-[#dce2ea] bg-[#fbfcff] p-3 text-[11px] leading-[1.65] text-[#344052] outline-[#7389e8] select-text disabled:cursor-not-allowed disabled:bg-[#f3f5f8] disabled:text-[#788394] max-mobile:min-h-44 max-mobile:p-3.25 max-mobile:text-xs max-mobile:leading-[1.7]"
+            className="block min-h-40 w-full resize-y rounded-md border border-border-control bg-surface-subtle p-3 text-[11px] leading-[1.65] text-field-ink outline-focus select-text disabled:cursor-not-allowed disabled:bg-surface-disabled disabled:text-[#788394] max-mobile:min-h-44 max-mobile:p-3.25 max-mobile:text-xs max-mobile:leading-[1.7]"
             value={response}
             onChange={(event) => onDraftChange(event.target.value)}
             aria-busy={status === "loading"}
@@ -114,7 +115,7 @@ export function AiAssistant({
               role="status"
             >
               <div className="flex flex-col items-center gap-3 text-[#6685c7]">
-                <span className="size-7 animate-spin rounded-full border-3 border-[#cfdef8] border-t-[#7193da]" />
+                <LoadingSpinner />
                 <span className="text-[11px] font-bold tracking-[-0.1px]">AI 답변 생성 중</span>
               </div>
             </div>
@@ -126,7 +127,7 @@ export function AiAssistant({
         className={cn(
           "mb-3 rounded-[7px] border p-3.25 max-mobile:mb-3.5 max-mobile:p-3.75",
           suggestion && suggestion.confidenceScore <= 2
-            ? "border-[#efcccc] bg-[#fff7f7]"
+            ? "border-[#efcccc] bg-danger-surface"
             : "border-[#d9d5f5] bg-[#f7f5ff]"
         )}
       >
@@ -135,13 +136,13 @@ export function AiAssistant({
             "mb-2.75 text-[11px] font-extrabold",
             suggestion && suggestion.confidenceScore <= 2
               ? "text-status-escalated"
-              : "text-[#7667bd]"
+              : "text-ai-recommendation"
           )}
         >
           권장 처리안
         </div>
         <strong className="text-xs leading-[1.6]">{displayedAction}</strong>
-        <p className="mt-1.75 mb-0 text-[11px] text-[#778199]">
+        <p className="mt-1.75 mb-0 text-[11px] text-ai-copy">
           {suggestion?.confidenceReason ?? "주문 상태와 검색된 정책을 분석하고 있습니다."}
         </p>
         {suggestion && (
@@ -151,13 +152,15 @@ export function AiAssistant({
                 <span
                   className={cn(
                     "h-1.5 flex-1 rounded-full",
-                    score <= suggestion.confidenceScore ? "bg-[#7667bd]" : "bg-[#e1deef]"
+                    score <= suggestion.confidenceScore
+                      ? "bg-ai-recommendation"
+                      : "bg-[#e1deef]"
                   )}
                   key={score}
                 />
               ))}
             </div>
-            <p className="m-0 text-[10px] font-semibold text-[#778199]">
+            <p className="m-0 text-[10px] font-semibold text-ai-copy">
               {suggestion.reviewRequired
                 ? "실제 처리는 담당자 확인 또는 승인이 필요합니다."
                 : "추가 확인 없이 안내 가능한 제안입니다."}
@@ -168,7 +171,7 @@ export function AiAssistant({
 
       {suggestion?.missingInformation.length ? (
         <section className="mb-4.5 rounded-[7px] border border-[#ecdcb7] bg-[#fffbf1] p-3.25 max-mobile:mb-5 max-mobile:p-3.75">
-          <div className="mb-2 text-[11px] font-extrabold text-[#8b641d]">추가 확인 정보</div>
+          <div className="mb-2 text-[11px] font-extrabold text-warning-ink">추가 확인 정보</div>
           <ul className="m-0 space-y-1 pl-4 text-[11px] leading-[1.55] text-[#74664a]">
             {suggestion.missingInformation.map((information, index) => (
               <li key={`${information}-${index}`}>{information}</li>
@@ -185,7 +188,7 @@ export function AiAssistant({
               className="my-3.25 flex gap-2.5"
               key={`${reference.policyId}-${reference.section}-${index}`}
             >
-              <span className="grid size-6.25 shrink-0 place-items-center rounded bg-[#f0edff] text-[#7968da]">
+              <span className="grid size-6.25 shrink-0 place-items-center rounded bg-ai-surface text-ai-ink">
                 ▤
               </span>
               <div>

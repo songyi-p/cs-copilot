@@ -8,7 +8,7 @@
   --color-muted: #718096;
   --color-line: #e8ecf2;
   --color-canvas: #f4f6f9;
-  --color-navy: #202c45;
+  --color-navy: #153557;
   --color-brand: #4868e8;
   --color-ai: #af9cf8;
   --color-eyebrow: #94a0b4;
@@ -18,6 +18,33 @@
   --color-timestamp: #9ba5b4;
   --color-info-accent: #677bd6;
   --color-action-primary: #556ee0;
+  --color-border-control: #dce2ea;
+  --color-border-field: #dbe1e9;
+  --color-border-subtle: #f0f2f5;
+  --color-surface-subtle: #fbfcff;
+  --color-surface-disabled: #f3f5f8;
+  --color-danger-border: #f0cccc;
+  --color-danger-surface: #fff7f7;
+  --color-success-surface: #e8f7f0;
+  --color-success-ink: #3c8a6a;
+  --color-warning-ink: #8b641d;
+  --color-ai-surface: #f0edff;
+  --color-ai-ink: #7968da;
+  --color-ai-recommendation: #7667bd;
+  --color-ai-copy: #778199;
+  --color-field-ink: #344052;
+  --color-focus: #7389e8;
+  --color-action-disabled: #aab3c5;
+  --color-spinner-track: #cfdef8;
+  --color-spinner-accent: #7193da;
+  --color-spinner-track-muted: #c9d1df;
+  --color-avatar-bg: #e2a570;
+  --color-avatar-ink: #482e20;
+  --color-header-muted: #b9c5dc;
+  --color-overlay: #17202d66;
+  --color-scrollbar-track: #f7faff;
+  --color-scrollbar-thumb: #bfd4f5;
+  --color-scrollbar-thumb-hover: #aac5ef;
   --color-status-open: #526ad0;
   --color-status-open-bg: #e8edff;
   --color-status-review: #a16b13;
@@ -26,6 +53,12 @@
   --color-status-escalated-bg: #fbe8ee;
   --color-status-resolved: #308766;
   --color-status-resolved-bg: #e3f6ee;
+  --shadow-panel: 0 18px 50px #23304a0d;
+  --shadow-login: 0 24px 70px #23304a14;
+  --shadow-dialog: 0 20px 60px #17202d33;
+  --shadow-menu: 0 12px 32px #10182b33;
+  --shadow-toast: 0 8px 28px #23304a24;
+  --shadow-action-footer: 0 -4px 18px #23304a08;
   --breakpoint-mobile: 45rem;
   --breakpoint-dashboard: 68.75rem;
 }
@@ -33,7 +66,7 @@
 html,
 body,
 * {
-  scrollbar-color: #bfd4f5 #f7faff;
+  scrollbar-color: var(--color-scrollbar-thumb) var(--color-scrollbar-track);
   scrollbar-width: thin;
 }
 
@@ -43,19 +76,19 @@ body,
 }
 
 ::-webkit-scrollbar-track {
-  background-color: #f7faff;
+  background-color: var(--color-scrollbar-track);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb {
   min-height: 40px;
-  border: 2px solid #f7faff;
+  border: 2px solid var(--color-scrollbar-track);
   border-radius: 999px;
-  background-color: #bfd4f5;
+  background-color: var(--color-scrollbar-thumb);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #aac5ef;
+  background-color: var(--color-scrollbar-thumb-hover);
 }
 
 @layer base {

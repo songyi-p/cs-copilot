@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/common/Button";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 import { Toast } from "@/components/common/Toast";
 import { ActionFooter } from "@/components/dashboard/ticket-section/ActionFooter";
 import { AiAssistant } from "@/components/dashboard/ai-section/AiAssistant";
@@ -35,9 +36,9 @@ function WorkspaceState({
 
   return (
     <section className="grid h-[calc(100dvh-64px)] place-items-center px-5">
-      <div className="w-full max-w-105 rounded-xl border border-line bg-white p-7 text-center shadow-[0_18px_50px_#23304a0d]">
+      <div className="w-full max-w-105 rounded-xl border border-line bg-white p-7 text-center shadow-panel">
         {mode === "loading" && (
-          <span className="mx-auto mb-4 block size-8 animate-spin rounded-full border-3 border-[#cfdef8] border-t-[#7193da]" />
+          <LoadingSpinner size="lg" className="mx-auto mb-4 block" />
         )}
         <h1 className="mb-2 text-lg font-extrabold">{title}</h1>
         <p className="m-0 text-xs leading-5 text-muted">{description}</p>

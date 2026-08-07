@@ -7,9 +7,9 @@ const toneStyle = {
   review: "bg-status-review-bg text-status-review",
   escalated: "bg-status-escalated-bg text-status-escalated",
   resolved: "bg-status-resolved-bg text-status-resolved",
-  success: "bg-[#e8f7f0] text-[#3c8a6a]",
+  success: "bg-success-surface text-success-ink",
   warning: "bg-[#fff2df] text-[#a66c23]",
-  ai: "bg-[#f0edff] text-[#7968da]",
+  ai: "bg-ai-surface text-ai-ink",
 };
 
 const sizeStyle = {
