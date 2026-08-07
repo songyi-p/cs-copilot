@@ -71,63 +71,11 @@ enum HistoryEventType {
   RESPONSE_APPROVED
 }
 
-model User {
-  id            String          @id @default(cuid())
-  name          String?
-  email         String          @unique
-  emailVerified DateTime?
-  image         String?
-  accounts      Account[]
-  sessions      Session[]
-  agent         Agent?
-  Authenticator Authenticator[]
-  createdAt     DateTime        @default(now())
-  updatedAt     DateTime        @updatedAt
-}
-
-model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String?
-  access_token      String?
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String?
-  session_state     String?
-  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-  @@index([userId])
-}
-
-model Session {
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
-model VerificationToken {
-  identifier String
-  token      String
-  expires    DateTime
-
-  @@unique([identifier, token])
-}
-
 model Agent {
   agentId           String          @id
-  userId            String?         @unique
   name              String
   role              AgentRole       @default(AGENT)
   isActive          Boolean         @default(true)
-  user              User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   assignedTickets   Ticket[]        @relation("TicketAssignee")
   drafts            TicketDraft[]   @relation("DraftAuthor")
   histories         ActionHistory[] @relation("HistoryActor")
@@ -137,21 +85,6 @@ model Agent {
   updatedAt         DateTime        @updatedAt
 
   @@index([role, isActive])
-}
-
-model Authenticator {
-  credentialID         String  @unique
-  userId               String
-  providerAccountId    String
-  credentialPublicKey  String
-  counter              Int
-  credentialDeviceType String
-  credentialBackedUp   Boolean
-  transports           String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@id([userId, credentialID])
 }
 
 model Customer {

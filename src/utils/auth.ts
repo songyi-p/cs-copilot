@@ -1,4 +1,3 @@
-import { PrismaAdapter } from "@auth/prisma-adapter";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { prisma, requireDatabaseConfig } from "@/app/api/_server/prisma";
@@ -7,7 +6,6 @@ const isAgentRole = (value: unknown): value is "AGENT" | "ADMIN" =>
   value === "AGENT" || value === "ADMIN";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
   session: {
     strategy: "jwt",
     maxAge: 60 * 60 * 8,
@@ -23,33 +21,33 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         agentId: {
           label: "Agent ID",
           type: "text",
-          defaultValue: "agent-yoon",
         },
       },
       authorize: async (credentials) => {
         requireDatabaseConfig();
 
         const rawAgentId = credentials?.agentId;
-        const agentId =
-          typeof rawAgentId === "string" && rawAgentId.trim() !== "" ? rawAgentId : "agent-yoon";
+        if (typeof rawAgentId !== "string" || !rawAgentId.trim()) return null;
+
+        const agentId = rawAgentId.trim();
 
         const agent = await prisma.agent.findUnique({
           where: {
             agentId,
             isActive: true,
           },
-          include: {
-            user: true,
+          select: {
+            agentId: true,
+            name: true,
+            role: true,
           },
         });
 
         if (!agent) return null;
 
         return {
-          id: agent.user?.id ?? `demo-${agent.agentId}`,
+          id: agent.agentId,
           name: agent.name,
-          email: agent.user?.email ?? `${agent.agentId}@cs-copilot.local`,
-          image: agent.user?.image ?? null,
           agentId: agent.agentId,
           role: agent.role,
         };

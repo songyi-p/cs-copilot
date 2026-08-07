@@ -7,7 +7,6 @@
 ## 관계
 
 ```
-User     (0..1) ─── Agent                 (0..1)
 Agent    (1) ────── Ticket                (0..N)
 Customer (1) ────── Order                 (0..N)
 Customer (1) ────── Ticket                (0..N)
@@ -20,8 +19,8 @@ Ticket   (1) ────── TicketPolicyReference (0..N)
 
 - 티켓은 주문 1건에 연결되거나, 회원 등급·일반 문의처럼 주문 없이 생성될 수 있다.
 - 회원 연락처와 이메일은 `Customer`, 주문별 수령인·배송지·출고 상태는 `Shipment`에 저장한다.
-- `User`는 Auth.js 로그인 계정이고 `Agent`는 업무상 상담사와 권한이다. 데모에서는 첫 화면에서
-  활성 `Agent`를 선택하고 Credentials provider가 JWT 세션을 발급한다.
+- `Agent`는 데모 로그인 주체이자 업무상 상담사와 권한이다. 첫 화면에서 활성 `Agent`를 선택하면
+  Credentials provider가 `agentId`와 역할을 포함한 JWT 세션을 발급한다.
 - 일반 상담사는 자신에게 배정된 티켓만 조회·처리하고 관리자는 모든 티켓을 조회할 수 있다.
 - 티켓은 현재 초안 하나와 AI 제안·담당자 수정·승인 같은 여러 불변 이력을 가질 수 있다.
 - `TicketPolicyReference`는 seed 티켓이 참조한 정책 ID와 섹션을 저장한다. 새 처리 이력에서 사용한
@@ -31,8 +30,7 @@ Ticket   (1) ────── TicketPolicyReference (0..N)
 
 | 엔터티                | 식별자        | 핵심 필드                                     |
 | --------------------- | ------------- | --------------------------------------------- |
-| User                  | `id`          | Auth.js 계정, 이메일, 외부 계정과 세션        |
-| Agent                 | `agentId`     | 로그인 계정 연결, 이름, 역할, 활성 상태       |
+| Agent                 | `agentId`     | 데모 로그인 식별자, 이름, 역할, 활성 상태     |
 | Customer              | `customerId`  | 이름, 연락처, 이메일, 등급, 최근 주문·CS 건수 |
 | Order                 | `orderId`     | 고객, 상품, 주문 상태, 예정일, 결제금액       |
 | Shipment              | `shipmentId`  | 주문, 수령인, 배송지, 출고 상태, 운송 정보    |

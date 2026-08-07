@@ -34,36 +34,26 @@ class SeedDataError extends Error {
   }
 }
 
-const demoUser = {
-  id: "user-demo-yoon",
-  name: "윤서연",
-  email: "demo-yoon@cs-copilot.local",
-};
-
 const agents = [
   {
     agentId: "agent-yoon",
     name: "윤서연",
     role: "AGENT" as const,
-    userId: demoUser.id,
   },
   {
     agentId: "agent-lee",
     name: "이수진",
     role: "AGENT" as const,
-    userId: null,
   },
   {
     agentId: "agent-kim",
     name: "김도현",
     role: "AGENT" as const,
-    userId: null,
   },
   {
     agentId: "agent-park",
     name: "박준호",
     role: "ADMIN" as const,
-    userId: null,
   },
 ];
 
@@ -107,12 +97,6 @@ const parseEnum = <T extends Record<string, string>>(
 };
 
 async function seed() {
-  await prisma.user.upsert({
-    where: { id: demoUser.id },
-    update: demoUser,
-    create: demoUser,
-  });
-
   for (const agent of agents) {
     await prisma.agent.upsert({
       where: { agentId: agent.agentId },
