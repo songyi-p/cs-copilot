@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { formatDate, formatDateTime } from "@/utils/formatters";
+import { formatDate, formatDateTime } from "@/utils/lib";
 
 test("잘못되거나 범위를 벗어난 날짜는 안전한 대체값으로 표시한다", () => {
   assert.equal(formatDate(null), "-");

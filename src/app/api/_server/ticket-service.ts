@@ -24,7 +24,7 @@ import type {
   SaveDraftInput,
   TransferTicketInput,
 } from "@/utils/schemas";
-import { maskEmail, maskPhone } from "@/utils/formatters";
+import { maskEmail, maskPhone } from "@/utils/lib";
 import type { CurrentAgent } from "../_server/current-agent";
 import { ServerError } from "../_server/errors";
 import { prisma } from "../_server/prisma";

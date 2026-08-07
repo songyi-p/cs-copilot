@@ -4,7 +4,7 @@ import { Button } from "@/components/common/Button";
 import { SearchInput } from "@/components/common/SearchInput";
 import type { Customer, Ticket } from "@/types/entities";
 import { categoryLabel, statusLabel, statusTone } from "@/utils/constants";
-import { formatDate } from "@/utils/formatters";
+import { formatDate } from "@/utils/lib";
 import { cn } from "@/utils/lib";
 
 export function TicketList({

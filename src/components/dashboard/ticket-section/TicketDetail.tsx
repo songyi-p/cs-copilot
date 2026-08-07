@@ -8,7 +8,7 @@ import {
   statusLabel,
   statusTone,
 } from "@/utils/constants";
-import { formatDate, formatDateTime } from "@/utils/formatters";
+import { formatDate, formatDateTime } from "@/utils/lib";
 import { cn } from "@/utils/lib";
 
 const cardClass = "rounded-lg border border-line bg-white";
