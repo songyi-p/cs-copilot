@@ -102,9 +102,7 @@ export const parseAiOutput = (value: unknown): AiSuggestion => {
         section: trimOutput(reference.section, 300),
         reason: trimOutput(reference.reason, MAX_POLICY_REASON_LEN),
       }))
-      .filter(
-        (reference) => reference.policyId && reference.section && reference.reason
-      )
+      .filter((reference) => reference.policyId && reference.section && reference.reason)
       .slice(0, MAX_POLICY_REFS),
     confidenceScore: Number(output.confidenceScore),
     confidenceReason: trimOutput(output.confidenceReason, MAX_SCORE_REASON_LEN),
@@ -160,10 +158,13 @@ export const orderFactsSchema = orderContextSchema
     evaluatedAt: z.string().trim().min(1).max(100),
     daysPastDeliveryExpected: z.number().int().nonnegative().nullable(),
     daysSinceDelivered: z.number().int().nonnegative().nullable(),
-    fulfillment: orderContextSchema.shape.fulfillment.unwrap().extend({
-      isBeforeShipment: z.boolean(),
-      hasShipped: z.boolean(),
-    }).nullable(),
+    fulfillment: orderContextSchema.shape.fulfillment
+      .unwrap()
+      .extend({
+        isBeforeShipment: z.boolean(),
+        hasShipped: z.boolean(),
+      })
+      .nullable(),
   })
   .strict();
 

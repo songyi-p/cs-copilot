@@ -7,7 +7,7 @@ import {
   findInfoReqViolations,
   isInfoReqCode,
   type InfoReqCode,
-} from "@/utils/ai-evaluation";
+} from "@/app/api/_server/ai-evaluation";
 
 type EvaluationCase = {
   ticketId: string;
@@ -52,16 +52,9 @@ async function main() {
 
   for (const evaluationCase of cases) {
     const requestId = `information-request-evaluation-${evaluationCase.ticketId}`;
-    const input = await buildAiRequest(
-      evaluationCase.ticketId,
-      evaluationAgent,
-      requestId,
-    );
+    const input = await buildAiRequest(evaluationCase.ticketId, evaluationAgent, requestId);
     const suggestion = await requestAiSuggestion(input, requestId);
-    const violations = findInfoReqViolations(
-      suggestion,
-      evaluationCase.forbiddenReqs,
-    );
+    const violations = findInfoReqViolations(suggestion, evaluationCase.forbiddenReqs);
 
     if (violations.length > 0) {
       failures.push({
@@ -77,9 +70,7 @@ async function main() {
   for (const failure of failures) {
     console.info(`\n❌ ${failure.ticketId}`);
     for (const violation of failure.violations) {
-      console.info(
-        `  - ${violation.code} (${violation.source}): ${violation.excerpt}`,
-      );
+      console.info(`  - ${violation.code} (${violation.source}): ${violation.excerpt}`);
     }
   }
 
