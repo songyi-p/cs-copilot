@@ -14,10 +14,12 @@
 - `src/components/dashboard`: 고객센터 대시보드 UI입니다.
 - `src/hooks`: 화면 상태와 TanStack Query 기반 서버 상태를 관리하는 클라이언트 훅입니다.
 - `src/app/api/_server`: OpenAI SDK를 사용하는 서버 전용 LLM 로직입니다.
+- `src/app/api/_server/policy-types.ts`: 서버 내부 정책 색인·검색 타입입니다.
+- `src/types/entities.ts`: 공통 업무 엔터티 타입입니다.
+- `src/types/api.ts`: 클라이언트 API 응답 DTO 타입입니다.
 - `src/utils/schemas.ts`: AI 요청·응답의 공통 Zod 스키마와 타입입니다.
 - `src/utils/req.ts`: Axios 기반 클라이언트 API 요청 함수입니다.
-- `src/utils/types.ts`: 공통 도메인 타입입니다.
-- `src/utils/lib.ts`: 정책 검색, 저장 상태 병합, 스타일 조합 유틸리티입니다.
+- `src/utils/lib.ts`: 스타일 조합, 날짜 표기, 개인정보 마스킹 유틸리티입니다.
 - `src/data/policies`: 원본 정책 문서입니다.
 - `src/data/policy-search-index.json`: 검색용 정책 섹션입니다.
 - `docs/data-model.md`: 도메인 데이터 모델 문서입니다.
@@ -37,7 +39,7 @@
 ## 개발 규칙
 
 - TypeScript를 사용하고 `any` 타입 사용을 피합니다.
-- 공통 타입은 `src/utils/types.ts`에 정의된 타입을 재사용합니다.
+- 업무 엔터티는 `src/types/entities.ts`, API 응답 DTO는 `src/types/api.ts`에 정의된 타입을 재사용합니다. Zod 스키마에서 추론한 AI·요청 입력 타입은 `src/utils/schemas.ts`에서 직접 가져옵니다.
 - 소스 코드 import에는 `@/` 별칭을 사용합니다.
 - 기존 컴포넌트 구조와 Tailwind 스타일 작성 방식을 따릅니다.
 - 가능하면 도메인 로직을 화면 컴포넌트와 분리합니다.
@@ -49,7 +51,7 @@
 - 두 곳 이상에서 같은 의미와 스타일로 반복되는 버튼, 배지, 다이얼로그 같은 UI는 `src/components/common`의 공통 컴포넌트로 추출합니다.
 - 공통 컴포넌트는 도메인 상태를 직접 해석하지 않고 `variant`, `tone`, `size`와 같은 작은 표현 API를 제공합니다. 도메인 값과 UI 표현의 매핑은 사용하는 쪽이나 상수 모듈에 둡니다.
 - 컴포넌트는 화면 표현과 짧은 UI 상태만 소유합니다. `localStorage`, API 요청 조립, 처리 이력 생성처럼 업무 흐름에 해당하는 로직은 훅이나 유틸리티로 분리합니다.
-- `src/utils`는 `req.ts`, `types.ts`, `formatters.ts`, `constants.ts`, `schemas.ts`, `lib.ts`를 기본 구성으로 사용합니다. 기능이 작고 강하게 연관된 유틸리티는 새 파일을 만들기보다 기존 모듈에 함께 둡니다.
+- `src/utils`는 `req.ts`, `constants.ts`, `schemas.ts`, `lib.ts`를 기본 구성으로 사용합니다. 기능이 작고 강하게 연관된 유틸리티는 새 파일을 만들기보다 기존 모듈에 함께 둡니다.
 - 확정성, 작업 효율성, 유지보수성 측면에서 기대 효과가 더 크다면 새로운 의존성 사용을 권장합니다.
 - 새로운 의존성을 추가할 때는 충분히 검증되고 현재 유지보수되고 있는 안전한 라이브러리인지 확인합니다.
 - 역할이 중복되는 라이브러리는 피하고, 각 의존성의 도입 목적을 명확히 합니다.

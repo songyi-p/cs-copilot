@@ -3,11 +3,7 @@ import { embedText, toVectorLiteral } from "./embedding";
 import type { PolicySearchItem, PolicySearchResult } from "./policy-types";
 
 class PolicySearchError extends Error {
-  constructor(
-    message: string,
-    readonly code: "INVALID_INPUT",
-    options?: ErrorOptions,
-  ) {
+  constructor(message: string, readonly code: "INVALID_INPUT", options?: ErrorOptions) {
     super(message, options);
     this.name = "PolicySearchError";
   }
