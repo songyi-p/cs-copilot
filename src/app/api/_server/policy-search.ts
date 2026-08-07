@@ -1,6 +1,6 @@
 import { prisma } from "../_server/prisma";
 import { embedText, toVectorLiteral } from "./embedding";
-import type { PolicySearchItem, PolicySearchResult } from "./policy-types";
+import { PolicySearchItem } from "./policy-sync";
 
 class PolicySearchError extends Error {
   constructor(message: string, readonly code: "INVALID_INPUT", options?: ErrorOptions) {
@@ -32,6 +32,12 @@ type CandidateRow = {
   ticketCategories: string[];
   orderStatuses: string[];
   similarity: number;
+};
+
+type PolicySearchResult = PolicySearchItem & {
+  matchedKeywords: string[];
+  matchedTerms: string[];
+  score: number;
 };
 
 export async function searchPolicies({

@@ -2,9 +2,9 @@
 
 import { Button } from "@/components/common/Button";
 import { Toast } from "@/components/common/Toast";
-import { ActionFooter } from "@/components/dashboard/ActionFooter";
+import { ActionFooter } from "@/components/dashboard/ticket-section/ActionFooter";
 import { AiAssistant } from "@/components/dashboard/ai-section/AiAssistant";
-import { AppHeader } from "@/components/dashboard/AppHeader";
+import { AppHeader } from "@/components/layout/AppHeader";
 import { InactiveAiAssistant } from "@/components/dashboard/ai-section/InactiveAiAssistant";
 import { TicketDetail } from "@/components/dashboard/ticket-section/TicketDetail";
 import { TicketList } from "@/components/dashboard/ticket-section/TicketList";

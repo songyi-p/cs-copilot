@@ -2,7 +2,6 @@ import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import type { PrismaClient } from "@prisma/client";
 import { embedText, toVectorLiteral } from "./embedding";
-import type { PolicySearchItem } from "./policy-types";
 
 type ParsedPolicy = {
   policyId: string;
@@ -51,6 +50,18 @@ export const parsePolicyMarkdown = (source: string, sourcePath: string): ParsedP
     sourcePath,
     sections,
   };
+};
+
+export type PolicySearchItem = {
+  sectionId: string;
+  policyId: string;
+  policyTitle: string;
+  category: string;
+  section: string;
+  content: string;
+  keywords: string[];
+  ticketCategories: string[];
+  orderStatuses: string[];
 };
 
 export async function syncPolicies(prisma: PrismaClient) {
