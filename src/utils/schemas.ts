@@ -211,6 +211,17 @@ export const transferTicketSchema = z
   })
   .strict();
 
+export const errorResponseSchema = z.object({
+  error: z.string(),
+  code: z.string().optional(),
+});
+
+export const aiStreamEventSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("draft_delta"), delta: z.string() }),
+  z.object({ type: z.literal("result"), suggestion: z.unknown() }),
+  z.object({ type: z.literal("error"), message: z.string().trim().min(1) }),
+]);
+
 export type AiAction = z.infer<typeof aiActionSchema>;
 export type AiScore = z.infer<typeof aiScoreSchema>;
 export type PolicyRef = z.infer<typeof policyRefSchema>;
@@ -225,3 +236,4 @@ export type SavedSuggestion = z.infer<typeof savedSuggestionSchema>;
 export type SaveDraftInput = z.infer<typeof saveDraftSchema>;
 export type ApproveTicketInput = z.infer<typeof approveTicketSchema>;
 export type TransferTicketInput = z.infer<typeof transferTicketSchema>;
+export type AiStreamEvent = z.infer<typeof aiStreamEventSchema>;

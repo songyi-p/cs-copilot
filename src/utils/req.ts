@@ -3,46 +3,17 @@ import { signOut } from "next-auth/react";
 import { z } from "zod";
 import {
   aiSuggestionSchema,
+  errorResponseSchema,
+  aiStreamEventSchema,
   type AiSuggestion,
+  type AiStreamEvent,
 } from "@/utils/schemas";
 import type { MutationResult, TicketDetailData, TicketListData } from "@/types/api";
 import type { Agent } from "@/types/entities";
-import type {
-  ApproveTicketInput,
-  SaveDraftInput,
-  TransferTicketInput,
-} from "@/utils/schemas";
-
-const errorResponseSchema = z.object({
-  error: z.string(),
-  code: z.string().optional(),
-});
-
-const aiStreamEventSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("draft_delta"), delta: z.string() }),
-  z.object({ type: z.literal("result"), suggestion: z.unknown() }),
-  z.object({ type: z.literal("error"), message: z.string().trim().min(1) }),
-]);
-
-type AiStreamEvent = z.infer<typeof aiStreamEventSchema>;
-
-const assertTicketId: (value: unknown) => asserts value is string = (value) => {
-  if (
-    typeof value !== "string" ||
-    !value.trim() ||
-    value !== value.trim() ||
-    value.length > 100
-  ) {
-    throw new RequestError("티켓 식별자가 올바르지 않습니다.", "INVALID_TICKET_ID");
-  }
-};
+import type { ApproveTicketInput, SaveDraftInput, TransferTicketInput } from "@/utils/schemas";
 
 export class RequestError extends Error {
-  constructor(
-    message: string,
-    readonly code: string,
-    options?: ErrorOptions,
-  ) {
+  constructor(message: string, readonly code: string, options?: ErrorOptions) {
     super(message, options);
     this.name = "RequestError";
   }
@@ -72,7 +43,7 @@ apiClient.interceptors.response.use(
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 const toRequestError = (error: unknown, fallback: string) => {
@@ -80,15 +51,9 @@ const toRequestError = (error: unknown, fallback: string) => {
   if (axios.isAxiosError(error)) {
     const parsedError = errorResponseSchema.safeParse(error.response?.data);
     const message = parsedError.success ? parsedError.data.error : fallback;
-    const code = parsedError.success
-      ? parsedError.data.code ?? "REQUEST_FAILED"
-      : "REQUEST_FAILED";
+    const code = parsedError.success ? parsedError.data.code ?? "REQUEST_FAILED" : "REQUEST_FAILED";
 
-    return new RequestError(
-      message,
-      code,
-      { cause: error },
-    );
+    return new RequestError(message, code, { cause: error });
   }
 
   return error instanceof Error
@@ -177,16 +142,20 @@ const readAiSuggestionStream = async (
         await reader.cancel();
       } catch (cancelError) {
         if (!streamError) {
-          throw new RequestError(
-            "AI 제안 스트림을 정리하지 못했습니다.",
-            "STREAM_CLEANUP_FAILED",
-            { cause: cancelError },
-          );
+          throw new RequestError("AI 제안 스트림을 정리하지 못했습니다.", "STREAM_CLEANUP_FAILED", {
+            cause: cancelError,
+          });
         }
         console.warn("[ai-suggestion] response stream cleanup failed", cancelError);
       }
     }
     reader.releaseLock();
+  }
+};
+
+const assertTicketId: (value: unknown) => asserts value is string = (value) => {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim() || value.length > 100) {
+    throw new RequestError("티켓 식별자가 올바르지 않습니다.", "INVALID_TICKET_ID");
   }
 };
 
@@ -248,13 +217,14 @@ export const getTickets = async (
 
 export const getTicketDetail = async (
   ticketId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<TicketDetailData> => {
   try {
     assertTicketId(ticketId);
-    const res = await apiClient.get<TicketDetailData>(`/api/tickets/${encodeURIComponent(ticketId)}`, {
-      signal,
-    });
+    const res = await apiClient.get<TicketDetailData>(
+      `/api/tickets/${encodeURIComponent(ticketId)}`,
+      { signal },
+    );
     return res.data;
   } catch (error) {
     throw toRequestError(error, "문의 상세 정보를 불러오지 못했습니다.");
@@ -272,13 +242,13 @@ export const getAgents = async (signal?: AbortSignal): Promise<Agent[]> => {
 
 export const saveTicketDraft = async (
   ticketId: string,
-  input: SaveDraftInput
+  input: SaveDraftInput,
 ): Promise<MutationResult> => {
   try {
     assertTicketId(ticketId);
     const res = await apiClient.put<MutationResult>(
       `/api/tickets/${encodeURIComponent(ticketId)}/draft`,
-      input
+      input,
     );
     return res.data;
   } catch (error) {
@@ -288,13 +258,13 @@ export const saveTicketDraft = async (
 
 export const approveTicketResponse = async (
   ticketId: string,
-  input: ApproveTicketInput
+  input: ApproveTicketInput,
 ): Promise<MutationResult> => {
   try {
     assertTicketId(ticketId);
     const res = await apiClient.post<MutationResult>(
       `/api/tickets/${encodeURIComponent(ticketId)}/approve`,
-      input
+      input,
     );
     return res.data;
   } catch (error) {
@@ -304,13 +274,13 @@ export const approveTicketResponse = async (
 
 export const transferTicketToAgent = async (
   ticketId: string,
-  input: TransferTicketInput
+  input: TransferTicketInput,
 ): Promise<MutationResult> => {
   try {
     assertTicketId(ticketId);
     const res = await apiClient.post<MutationResult>(
       `/api/tickets/${encodeURIComponent(ticketId)}/transfer`,
-      input
+      input,
     );
     return res.data;
   } catch (error) {
