@@ -1,4 +1,5 @@
-import type { ActionHistory, Agent, AiAction, AiScore, Shipment } from "@/utils/types";
+import type { ActionHistory, Agent, Shipment } from "@/types/entities";
+import type { AiAction, AiScore } from "@/utils/schemas";
 
 export const agentRoleLabel: Record<Agent["role"], string> = {
   AGENT: "상담사",

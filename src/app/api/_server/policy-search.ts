@@ -1,6 +1,6 @@
 import { prisma } from "../_server/prisma";
-import type { PolicySearchResult } from "@/utils/types";
 import { embedText, toVectorLiteral } from "./embedding";
+import type { PolicySearchItem, PolicySearchResult } from "./policy-types";
 
 class PolicySearchError extends Error {
   constructor(

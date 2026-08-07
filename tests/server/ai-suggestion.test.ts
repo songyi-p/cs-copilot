@@ -17,7 +17,7 @@ import {
   aiReqSchema,
   parseAiOutput,
 } from "@/utils/schemas";
-import type { AiReq, OrderContext } from "@/utils/types";
+import type { AiReq, OrderContext } from "@/utils/schemas";
 
 const delayedOrder: OrderContext = {
   orderId: "ORD-TEST",

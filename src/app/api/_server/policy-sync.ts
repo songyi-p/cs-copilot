@@ -1,8 +1,8 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import type { PrismaClient } from "@prisma/client";
-import type { PolicySearchItem } from "@/utils/types";
 import { embedText, toVectorLiteral } from "./embedding";
+import type { PolicySearchItem } from "./policy-types";
 
 type ParsedPolicy = {
   policyId: string;

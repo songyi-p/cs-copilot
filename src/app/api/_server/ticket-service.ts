@@ -12,18 +12,18 @@ import { aiScoreSchema, policyRefSchema } from "@/utils/schemas";
 import type {
   ActionHistory,
   Agent,
-  AiReq,
-  ApproveTicketInput,
   Customer,
-  MutationResult,
   Order,
-  SaveDraftInput,
   Shipment,
   Ticket,
-  TicketDetailData,
-  TicketListData,
+} from "@/types/entities";
+import type { MutationResult, TicketDetailData, TicketListData } from "@/types/api";
+import type {
+  AiReq,
+  ApproveTicketInput,
+  SaveDraftInput,
   TransferTicketInput,
-} from "@/utils/types";
+} from "@/utils/schemas";
 import { maskEmail, maskPhone } from "@/utils/formatters";
 import type { CurrentAgent } from "../_server/current-agent";
 import { ServerError } from "../_server/errors";

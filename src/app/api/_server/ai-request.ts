@@ -2,7 +2,7 @@ import { getAiTicketContext } from "../_server/ticket-service";
 import { searchPolicies } from "../_server/policy-search";
 import type { CurrentAgent } from "../_server/current-agent";
 import { aiReqSchema } from "@/utils/schemas";
-import type { AiReq } from "@/utils/types";
+import type { AiReq } from "@/utils/schemas";
 
 export async function buildAiRequest(
   ticketId: string,

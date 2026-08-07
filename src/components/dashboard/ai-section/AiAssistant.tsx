@@ -1,6 +1,6 @@
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
-import type { AiScore, AiSuggestion } from "@/utils/types";
+import type { AiScore, AiSuggestion } from "@/utils/schemas";
 import { aiActionLabel, aiScoreLabel } from "@/utils/constants";
 import { cn } from "@/utils/lib";
 

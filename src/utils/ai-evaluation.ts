@@ -1,4 +1,4 @@
-import type { AiSuggestion } from "@/utils/types";
+import type { AiSuggestion } from "@/utils/schemas";
 
 export const infoReqCodes = [
   "CUSTOMER_NAME",

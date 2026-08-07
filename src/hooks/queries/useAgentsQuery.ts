@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { queryKeys } from "@/hooks/queryKeys";
 import { getAgents } from "@/utils/req";
-import type { Agent } from "@/utils/types";
+import type { Agent } from "@/types/entities";
 
 const AGENT_LIST_STALE_TIME = 10 * 60 * 1000;
 

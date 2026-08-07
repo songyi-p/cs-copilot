@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
 import { SearchInput } from "@/components/common/SearchInput";
-import type { Customer, Ticket } from "@/utils/types";
+import type { Customer, Ticket } from "@/types/entities";
 import { categoryLabel, statusLabel, statusTone } from "@/utils/constants";
 import { formatDate } from "@/utils/formatters";
 import { cn } from "@/utils/lib";

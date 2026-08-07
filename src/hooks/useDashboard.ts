@@ -5,7 +5,8 @@ import { useTicketMutation } from "@/hooks/mutations/useTicketMutation";
 import { useAgentsQuery } from "@/hooks/queries/useAgentsQuery";
 import { useAiSuggestionQuery } from "@/hooks/queries/useAiSuggestionQuery";
 import { useTicketDetailQuery } from "@/hooks/queries/useTicketDetailQuery";
-import type { Agent, AiSuggestion } from "@/utils/types";
+import type { Agent } from "@/types/entities";
+import type { AiSuggestion } from "@/utils/schemas";
 
 type AiStatus = "loading" | "error" | "success";
 type WorkspaceStatus = AiStatus | "empty";

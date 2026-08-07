@@ -1,21 +1,5 @@
 import type { AiScore, PolicyRef } from "@/utils/schemas";
 
-export type {
-  AiAction,
-  AiReq,
-  AiScore,
-  AiSuggestion,
-  ApproveTicketInput,
-  CustomerFacts,
-  OrderContext,
-  OrderFacts,
-  PolicyContext,
-  PolicyRef,
-  SaveDraftInput,
-  SavedSuggestion,
-  TransferTicketInput,
-} from "@/utils/schemas";
-
 export type Ticket = {
   ticketId: string;
   customerId: string;
@@ -75,24 +59,6 @@ export type Shipment = {
   trackingNumber: string | null;
 };
 
-export type PolicySearchItem = {
-  sectionId: string;
-  policyId: string;
-  policyTitle: string;
-  category: string;
-  section: string;
-  content: string;
-  keywords: string[];
-  ticketCategories: string[];
-  orderStatuses: string[];
-};
-
-export type PolicySearchResult = PolicySearchItem & {
-  matchedKeywords: string[];
-  matchedTerms: string[];
-  score: number;
-};
-
 export type ActionHistory = {
   historyId: string;
   ticketId: string;
@@ -109,23 +75,4 @@ export type ActionHistory = {
   toAgentId?: string;
   aiConfidenceScore?: AiScore;
   policyReferences?: PolicyRef[];
-};
-
-export type TicketListData = {
-  tickets: Ticket[];
-  customers: Customer[];
-};
-
-export type TicketDetailData = {
-  ticket: Ticket;
-  customer: Customer;
-  order?: Order;
-  shipment?: Shipment;
-  assignee: Agent;
-  histories: ActionHistory[];
-  draft: string;
-};
-
-export type MutationResult = {
-  message: string;
 };

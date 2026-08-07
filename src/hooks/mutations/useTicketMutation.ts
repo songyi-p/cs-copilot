@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/hooks/queryKeys";
 import { approveTicketResponse, saveTicketDraft, transferTicketToAgent } from "@/utils/req";
-import type { AiSuggestion, SavedSuggestion } from "@/utils/types";
+import type { AiSuggestion, SavedSuggestion } from "@/utils/schemas";
 
 const toSavedSuggestion = (suggestion: AiSuggestion): SavedSuggestion => ({
   replyDraft: suggestion.replyDraft,

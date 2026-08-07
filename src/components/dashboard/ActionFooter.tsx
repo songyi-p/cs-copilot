@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/common/Button";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { TransferDialog } from "@/components/dashboard/TransferDialog";
-import type { Agent } from "@/utils/types";
+import type { Agent } from "@/types/entities";
 
 export function ActionFooter({
   onSaveDraft,

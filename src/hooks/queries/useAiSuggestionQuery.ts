@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { queryKeys } from "@/hooks/queryKeys";
 import { getAiSuggestion } from "@/utils/req";
-import type { AiSuggestion } from "@/utils/types";
+import type { AiSuggestion } from "@/utils/schemas";
 
 const AI_SUGGESTION_STALE_TIME = Number.POSITIVE_INFINITY;
 

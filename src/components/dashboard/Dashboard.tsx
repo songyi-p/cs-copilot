@@ -9,7 +9,7 @@ import { InactiveAiAssistant } from "@/components/dashboard/ai-section/InactiveA
 import { TicketDetail } from "@/components/dashboard/ticket-section/TicketDetail";
 import { TicketList } from "@/components/dashboard/ticket-section/TicketList";
 import { useDashboard } from "@/hooks/useDashboard";
-import type { Agent } from "@/utils/types";
+import type { Agent } from "@/types/entities";
 
 function WorkspaceState({
   mode,

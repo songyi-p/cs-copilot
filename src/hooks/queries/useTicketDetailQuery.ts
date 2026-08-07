@@ -5,7 +5,8 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useTicketListQuery } from "@/hooks/queries/useTicketListQuery";
 import { queryKeys } from "@/hooks/queryKeys";
 import { getTicketDetail } from "@/utils/req";
-import type { ActionHistory, Agent, Ticket, TicketDetailData } from "@/utils/types";
+import type { TicketDetailData } from "@/types/api";
+import type { ActionHistory, Agent, Ticket } from "@/types/entities";
 
 export function useTicketDetailQuery(currentAgent: Agent) {
   const [activeId, setActiveId] = useState("");

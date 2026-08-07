@@ -5,15 +5,13 @@ import {
   aiSuggestionSchema,
   type AiSuggestion,
 } from "@/utils/schemas";
+import type { MutationResult, TicketDetailData, TicketListData } from "@/types/api";
+import type { Agent } from "@/types/entities";
 import type {
-  Agent,
   ApproveTicketInput,
-  MutationResult,
   SaveDraftInput,
-  TicketDetailData,
-  TicketListData,
   TransferTicketInput,
-} from "@/utils/types";
+} from "@/utils/schemas";
 
 const errorResponseSchema = z.object({
   error: z.string(),

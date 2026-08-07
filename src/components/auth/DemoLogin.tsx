@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import { startDemoSession, type DemoLoginState } from "@/app/actions";
 import { Button } from "@/components/common/Button";
 import { agentRoleLabel } from "@/utils/constants";
-import type { Agent } from "@/utils/types";
+import type { Agent } from "@/types/entities";
 
 const initialState: DemoLoginState = { error: "" };
 

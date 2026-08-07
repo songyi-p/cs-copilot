@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/common/Button";
 import { Dialog } from "@/components/common/Dialog";
-import type { Agent } from "@/utils/types";
+import type { Agent } from "@/types/entities";
 
 export function TransferDialog({
   open,

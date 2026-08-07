@@ -6,7 +6,7 @@ import { endDemoSession, switchDemoSession } from "@/app/actions";
 import { Button } from "@/components/common/Button";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
 import { agentRoleLabel } from "@/utils/constants";
-import type { Agent } from "@/utils/types";
+import type { Agent } from "@/types/entities";
 
 export function AppHeader({ agent, agents }: { agent: Agent; agents: Agent[] }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);

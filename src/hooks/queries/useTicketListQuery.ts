@@ -4,7 +4,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { queryKeys } from "@/hooks/queryKeys";
 import { getTickets } from "@/utils/req";
-import type { Agent, TicketListData } from "@/utils/types";
+import type { TicketListData } from "@/types/api";
+import type { Agent } from "@/types/entities";
 
 const SEARCH_DELAY_MS = 250;
 

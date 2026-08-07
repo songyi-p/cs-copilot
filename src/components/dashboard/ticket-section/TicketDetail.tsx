@@ -1,5 +1,5 @@
 import { Badge } from "@/components/common/Badge";
-import type { ActionHistory, Customer, Order, Shipment, Ticket } from "@/utils/types";
+import type { ActionHistory, Customer, Order, Shipment, Ticket } from "@/types/entities";
 import {
   aiDecisionLabel,
   categoryLabel,
