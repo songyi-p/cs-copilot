@@ -1,10 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  canManageTicket,
-  getAiDecision,
-  normalizeTicketSearch,
-} from "@/app/api/_server/ticket-service";
+import { canManageTicket } from "@/app/api/_server/ticket/access";
+import { getAiDecision } from "@/app/api/_server/ticket/mutations";
+import { normalizeTicketSearch } from "@/app/api/_server/ticket/queries";
 import { approveTicketSchema, saveDraftSchema, transferTicketSchema } from "@/utils/schemas";
 
 const agent = {

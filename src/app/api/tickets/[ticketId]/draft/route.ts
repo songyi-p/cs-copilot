@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireCurrentAgent } from "@/app/api/_server/current-agent";
+import { requireCurrentAgent } from "@/app/api/_server/auth/current-agent";
 import { apiErrorResponse, parseRequest, parseRouteId } from "@/app/api/_server/errors";
-import { saveTicketDraft } from "@/app/api/_server/ticket-service";
+import { saveTicketDraft } from "@/app/api/_server/ticket";
 import { saveDraftSchema } from "@/utils/schemas";
 
 type TicketRouteContext = {

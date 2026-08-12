@@ -5,7 +5,7 @@ import {
   buildAiContext,
   deriveOrderFacts,
   validateSuggestion,
-} from "@/app/api/_server/ai-suggestion";
+} from "@/app/api/_server/ai/ai-suggestion";
 import {
   MAX_MISSING_INFO,
   MAX_MISSING_INFO_LEN,

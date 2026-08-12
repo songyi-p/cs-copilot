@@ -57,10 +57,7 @@ const startOfUtcDay = (value: string | Date) => {
 const elapsedCalendarDays = (from: string, to: Date) =>
   Math.max(0, Math.floor((startOfUtcDay(to) - startOfUtcDay(from)) / MS_PER_DAY));
 
-export const deriveOrderFacts = (
-  order: OrderContext,
-  evaluatedAt = new Date()
-): OrderFacts => {
+export const deriveOrderFacts = (order: OrderContext, evaluatedAt = new Date()): OrderFacts => {
   if (!order || typeof order !== "object") {
     throw new TypeError("주문 정보가 올바르지 않습니다.");
   }
@@ -92,10 +89,7 @@ export const deriveOrderFacts = (
   };
 };
 
-export const buildAiContext = (
-  req: AiReq,
-  evaluatedAt = new Date()
-) => {
+export const buildAiContext = (req: AiReq, evaluatedAt = new Date()) => {
   const order = req.order ? deriveOrderFacts(req.order, evaluatedAt) : null;
 
   return {
@@ -133,7 +127,7 @@ class AiSuggestionError extends Error {
       | "EMPTY_OUTPUT"
       | "SCHEMA_VALIDATION"
       | "INVALID_POLICY_REFERENCE",
-    readonly upstreamStatus?: number
+    readonly upstreamStatus?: number,
   ) {
     super(message);
     this.name = "AiSuggestionError";
@@ -169,16 +163,13 @@ const resolveConfidenceScore = (
   return suggestion.confidenceScore;
 };
 
-export const validateSuggestion = (
-  suggestion: AiSuggestion,
-  policies: PolicyContext[]
-) => {
+export const validateSuggestion = (suggestion: AiSuggestion, policies: PolicyContext[]) => {
   const policyReferences = suggestion.policyReferences
     .flatMap((reference) => {
       const suppliedPolicy = policies.find(
         (policy) =>
           normalizePolicyRef(policy.policyId) === normalizePolicyRef(reference.policyId) &&
-          normalizePolicyRef(policy.section) === normalizePolicyRef(reference.section)
+          normalizePolicyRef(policy.section) === normalizePolicyRef(reference.section),
       );
 
       return suppliedPolicy
@@ -189,8 +180,8 @@ export const validateSuggestion = (
       (reference, index, references) =>
         references.findIndex(
           (candidate) =>
-            candidate.policyId === reference.policyId && candidate.section === reference.section
-        ) === index
+            candidate.policyId === reference.policyId && candidate.section === reference.section,
+        ) === index,
     );
 
   const hasReferences = policyReferences.length > 0;
@@ -199,8 +190,7 @@ export const validateSuggestion = (
     suggestion.recommendedAction === "REFUND_STATUS_NOTICE" ||
     suggestion.recommendedAction === "RETURN_FEE_NOTICE" ||
     suggestion.recommendedAction === "MEMBERSHIP_GUIDE";
-  const reviewRequired =
-    !hasReferences || hasMissingInformation || !isInformationOnlyAction;
+  const reviewRequired = !hasReferences || hasMissingInformation || !isInformationOnlyAction;
   const confidenceScore = resolveConfidenceScore(
     suggestion,
     hasReferences,
@@ -227,7 +217,7 @@ export const requestAiSuggestion = async (
     throw new AiSuggestionError(
       "OPENAI_API_KEY is not configured.",
       "CONFIGURATION",
-      "MISSING_API_KEY"
+      "MISSING_API_KEY",
     );
   }
 
@@ -258,7 +248,7 @@ export const requestAiSuggestion = async (
       throw new AiSuggestionError(
         "The AI returned no parsed output.",
         "INVALID_RESPONSE",
-        "EMPTY_OUTPUT"
+        "EMPTY_OUTPUT",
       );
     }
 
@@ -283,7 +273,7 @@ export const requestAiSuggestion = async (
       throw new AiSuggestionError(
         "The AI response failed schema validation.",
         "INVALID_RESPONSE",
-        "SCHEMA_VALIDATION"
+        "SCHEMA_VALIDATION",
       );
     }
     const upstreamStatus =
@@ -294,7 +284,7 @@ export const requestAiSuggestion = async (
       error instanceof Error ? error.message : "The AI request failed.",
       "PROVIDER",
       "PROVIDER_REQUEST",
-      upstreamStatus
+      upstreamStatus,
     );
   }
 };
@@ -302,13 +292,16 @@ export const requestAiSuggestion = async (
 export const streamAiSuggestion = async (
   req: AiReq,
   onTextDelta: (delta: string) => void,
-  requestId?: string,
   signal?: AbortSignal,
 ): Promise<AiSuggestion> => {
   const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new AiSuggestionError("OPENAI_API_KEY is not configured.", "CONFIGURATION", "MISSING_API_KEY");
+  if (!apiKey)
+    throw new AiSuggestionError(
+      "OPENAI_API_KEY is not configured.",
+      "CONFIGURATION",
+      "MISSING_API_KEY",
+    );
 
-  const startedAt = Date.now();
   const model = process.env.OPENAI_MODEL || DEFAULT_MODEL;
   const openai = new OpenAI({ apiKey, timeout: 30_000, maxRetries: 2 });
   try {
@@ -330,9 +323,13 @@ export const streamAiSuggestion = async (
       stream.on("response.output_text.delta", (event) => onTextDelta(event.delta));
       const response = await stream.finalResponse();
       streamCompleted = true;
-      if (!response.output_parsed) throw new AiSuggestionError("The AI returned no parsed output.", "INVALID_RESPONSE", "EMPTY_OUTPUT");
+      if (!response.output_parsed)
+        throw new AiSuggestionError(
+          "The AI returned no parsed output.",
+          "INVALID_RESPONSE",
+          "EMPTY_OUTPUT",
+        );
       const suggestion = validateSuggestion(parseAiOutput(response.output_parsed), req.policies);
-      console.info("[ai-suggestion] stream-completed", { requestId, durationMs: Date.now() - startedAt, model, inputTokens: response.usage?.input_tokens, outputTokens: response.usage?.output_tokens });
       return suggestion;
     } finally {
       if (!streamCompleted) stream.abort();
@@ -340,7 +337,11 @@ export const streamAiSuggestion = async (
     }
   } catch (error: unknown) {
     if (error instanceof AiSuggestionError) throw error;
-    throw new AiSuggestionError(error instanceof Error ? error.message : "The AI request failed.", "PROVIDER", "PROVIDER_REQUEST");
+    throw new AiSuggestionError(
+      error instanceof Error ? error.message : "The AI request failed.",
+      "PROVIDER",
+      "PROVIDER_REQUEST",
+    );
   }
 };
 

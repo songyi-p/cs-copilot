@@ -17,26 +17,21 @@ const sizeStyle = {
   md: "px-1.75 py-0.75 text-[10px]",
 };
 
-export type BadgeTone = keyof typeof toneStyle;
+type BadgeTone = keyof typeof toneStyle;
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & {
   tone?: BadgeTone;
   size?: keyof typeof sizeStyle;
 };
 
-export function Badge({
-  tone = "neutral",
-  size = "md",
-  className,
-  ...props
-}: BadgeProps) {
+export function Badge({ tone = "neutral", size = "md", className, ...props }: BadgeProps) {
   return (
     <span
       className={cn(
         "inline-block rounded-[3px] font-bold",
         toneStyle[tone],
         sizeStyle[size],
-        className
+        className,
       )}
       {...props}
     />

@@ -1,9 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getAiDiagnostics, getAiErrorStatus, streamAiSuggestion } from "../_server/ai-suggestion";
-import { requireCurrentAgent } from "../_server/current-agent";
+import {
+  getAiDiagnostics,
+  getAiErrorStatus,
+  streamAiSuggestion,
+} from "../_server/ai/ai-suggestion";
+import { requireCurrentAgent } from "../_server/auth/current-agent";
 import { ServerError } from "../_server/errors";
-import { buildAiRequest } from "../_server/ai-request";
+import { buildAiRequest } from "../_server/ai/ai-request";
 import { JsonStringFieldExtractor } from "@/utils/json-stream";
 import { z } from "zod";
 
@@ -12,7 +16,6 @@ export const maxDuration = 60;
 
 export async function POST(request: Request) {
   const requestId = randomUUID();
-  const startedAt = performance.now();
   let agent;
   try {
     agent = await requireCurrentAgent();
@@ -40,7 +43,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const input = await buildAiRequest(ticketId, agent, requestId);
+    const input = await buildAiRequest(ticketId, agent);
     const encoder = new TextEncoder();
     const abortController = new AbortController();
     let closed = false;
@@ -58,20 +61,14 @@ export async function POST(request: Request) {
           const suggestion = await streamAiSuggestion(
             input,
             (delta) => replyDraftExtractor.push(delta),
-            requestId,
             abortController.signal,
           );
           replyDraftExtractor.finish();
           send(controller, { type: "result", suggestion });
-          console.info("[ai-suggestion] request-completed", {
-            requestId,
-            totalMs: Math.round(performance.now() - startedAt),
-          });
         } catch (error) {
           if (!abortController.signal.aborted) {
             console.error("[ai-suggestion] request failed", {
               requestId,
-              totalMs: Math.round(performance.now() - startedAt),
               ...getAiDiagnostics(error),
             });
             send(controller, { type: "error", message: "AI 제안을 생성하지 못했습니다." });
@@ -97,7 +94,6 @@ export async function POST(request: Request) {
     const diagnostics = getAiDiagnostics(error);
     console.error("[ai-suggestion] request failed", {
       requestId,
-      totalMs: Math.round(performance.now() - startedAt),
       ...diagnostics,
     });
     const message =

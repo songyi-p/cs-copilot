@@ -7,16 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "node --import tsx --test tests/server/ai-suggestion.test.ts tests/server/policy-sync.test.ts tests/server/ticket-service.test.ts tests/utils/ai-evaluation.test.ts tests/utils/json-stream.test.ts tests/utils/robustness.test.ts",
+    "test": "node --import tsx --test tests/server/ai-suggestion.test.ts tests/server/policy-sync.test.ts tests/server/ticket.test.ts tests/utils/ai-evaluation.test.ts tests/utils/json-stream.test.ts tests/utils/robustness.test.ts",
+    "db:studio": "prisma studio",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:sync-policies": "tsx prisma/sync-policies.ts",
-    "db:verify-policy-search": "tsx prisma/verify-policy-search.ts",
-    "ai:verify-information-requests": "tsx prisma/verify-ai-information-requests.ts",
-    "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "ai:verify-policy-search-quality": "tsx prisma/verification/policy-search-quality.ts",
+    "ai:verify-unnecessary-info-requests": "tsx prisma/verification/unnecessary-info-requests.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.9.0",

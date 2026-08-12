@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { findInfoReqViolations } from "@/app/api/_server/ai-evaluation";
+import { findInfoReqViolations } from "../../prisma/verification/unnecessary-info-request-rules";
 
 test("답변 초안에서 이미 확보된 이름과 연락처 재요청을 찾는다", () => {
   const violations = findInfoReqViolations(
