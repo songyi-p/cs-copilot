@@ -1,5 +1,5 @@
 import { auth } from "@/utils/auth";
-import { listAgents } from "@/app/api/_server/ticket-service";
+import { listAgents } from "@/app/api/_server/agent/queries";
 import { DemoLogin } from "@/components/auth/DemoLogin";
 import { Dashboard } from "@/components/dashboard/Dashboard";
 

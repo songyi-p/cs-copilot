@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { requireCurrentAgent } from "@/app/api/_server/current-agent";
+import { requireCurrentAgent } from "@/app/api/_server/auth/current-agent";
 import { apiErrorResponse, parseRouteId } from "@/app/api/_server/errors";
-import { getTicketDetail } from "@/app/api/_server/ticket-service";
+import { getTicketDetail } from "@/app/api/_server/ticket";
 
 type TicketRouteContext = {
   params: Promise<{

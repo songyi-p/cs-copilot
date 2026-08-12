@@ -1,6 +1,5 @@
-import { prisma } from "../_server/prisma";
+import { prisma } from "../prisma";
 import { embedText, toVectorLiteral } from "./embedding";
-import { PolicySearchItem } from "./policy-sync";
 
 class PolicySearchError extends Error {
   constructor(message: string, readonly code: "INVALID_INPUT", options?: ErrorOptions) {
@@ -15,6 +14,18 @@ type PolicySearchInput = {
   ticketCategory: string;
   orderStatus?: string;
   requestId?: string;
+};
+
+export type PolicySearchItem = {
+  sectionId: string;
+  policyId: string;
+  policyTitle: string;
+  category: string;
+  section: string;
+  content: string;
+  keywords: string[];
+  ticketCategories: string[];
+  orderStatuses: string[];
 };
 
 const CANDIDATE_LIMIT = 12;
@@ -45,7 +56,6 @@ export async function searchPolicies({
   inquiry,
   ticketCategory,
   orderStatus,
-  requestId,
 }: PolicySearchInput): Promise<PolicySearchResult[]> {
   if (
     typeof title !== "string" ||
@@ -61,13 +71,9 @@ export async function searchPolicies({
     );
   }
 
-  const startedAt = performance.now();
   const queryText = `${title} ${inquiry}`;
-  const embeddingStartedAt = performance.now();
   const queryEmbedding = toVectorLiteral(await embedText(queryText));
-  const embeddingMs = Math.round(performance.now() - embeddingStartedAt);
 
-  const vectorQueryStartedAt = performance.now();
   const candidates = await prisma.$queryRaw<CandidateRow[]>`
     SELECT
       s."sectionId"      AS "sectionId",
@@ -86,9 +92,6 @@ export async function searchPolicies({
     ORDER BY s."embedding" <=> ${queryEmbedding}::vector ASC
     LIMIT ${CANDIDATE_LIMIT}
   `;
-  const vectorQueryMs = Math.round(performance.now() - vectorQueryStartedAt);
-
-  const rankingStartedAt = performance.now();
   const normalizedQuery = normalize(queryText);
 
   const results = candidates
@@ -121,15 +124,5 @@ export async function searchPolicies({
     )
     .slice(0, 3);
 
-  console.info("[ai-suggestion] policy-search", {
-    requestId,
-    queryChars: queryText.length,
-    embeddingMs,
-    vectorQueryMs,
-    rankingMs: Math.round(performance.now() - rankingStartedAt),
-    candidateCount: candidates.length,
-    resultCount: results.length,
-    totalMs: Math.round(performance.now() - startedAt),
-  });
   return results;
 }
