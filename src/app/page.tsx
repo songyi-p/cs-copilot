@@ -7,7 +7,12 @@ export default async function Home() {
   const session = await auth();
 
   if (!session?.user.agentId) {
-    return <DemoLogin agents={await listAgents()} />;
+    try {
+      return <DemoLogin agents={await listAgents()} />;
+    } catch (error) {
+      console.error("Failed to load demo agents", error);
+      return <DemoLogin agents={[]} agentsLoadFailed />;
+    }
   }
 
   return (
