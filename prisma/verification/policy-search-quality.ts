@@ -17,7 +17,7 @@ if (!connectionString) throw new Error("DATABASE_URL 또는 DIRECT_URL이 필요
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
 
 async function main() {
-  const casesUrl = new URL("../src/data/ai-evaluation-cases.json", import.meta.url);
+  const casesUrl = new URL("./data/ai-evaluation-cases.json", import.meta.url);
   const cases = JSON.parse(await readFile(casesUrl, "utf8")) as EvaluationCase[];
 
   if (cases.length === 0) {

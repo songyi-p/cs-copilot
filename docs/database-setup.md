@@ -72,8 +72,8 @@ seed는 upsert 기반이므로 같은 DB에서 다시 실행할 수 있다. 다�
 - `action-history.json`
 - `policy-references.json`
 
-`ai-evaluation-cases.json`과 `policy-search-index.json`은 런타임 DB 데이터가 아니라 평가·검색
-fixture이므로 seed하지 않는다.
+`prisma/verification/data/ai-evaluation-cases.json`과 `src/data/policy-search-index.json`은 런타임
+DB 데이터가 아니라 평가·검색용 데이터이므로 seed하지 않는다.
 
 운영 배포에서는 여러 Vercel 인스턴스가 동시에 migration을 실행하지 않도록 애플리케이션의
 일반 요청 경로와 분리한 CI/CD 단계에서 `prisma migrate deploy`를 한 번 실행한다. `postinstall`은
@@ -105,8 +105,8 @@ seed는 상담사 3명과 관리자 1명, 각 담당자에게 배정된 데모 �
 - AI 요청에 고객 개인정보 원문, 상담사, 처리 이력이 포함되지 않는지 확인
 - AI 요청의 `customerFacts`와 출고 사실이 DB 상태와 일치하는지 확인
 - `npm run db:sync-policies` 실행 후 `PolicySection.embedding`이 모두 채워졌는지 확인
-- `npm run db:verify-policy-search`로 30개 평가 문의의 정책 검색 재현율이 기준선 이상인지 확인
-- `npm run ai:verify-information-requests`로 대표 평가 문의의 AI 답변이 이미 확보된 이름, 연락처,
+- `npm run ai:verify-policy-search-quality`로 30개 평가 문의의 정책 검색 재현율이 기준선 이상인지 확인
+- `npm run ai:verify-unnecessary-info-requests`로 대표 평가 문의의 AI 답변이 이미 확보된 이름, 연락처,
   이메일과 배송지를 다시 요청하지 않는지 확인
 
 ## 정책 데이터

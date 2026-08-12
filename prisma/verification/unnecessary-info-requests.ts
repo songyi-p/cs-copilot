@@ -1,5 +1,5 @@
 import "dotenv/config";
-import evaluationCases from "@/data/ai-evaluation-cases.json";
+import evaluationCases from "./data/ai-evaluation-cases.json";
 import { buildAiRequest } from "@/app/api/_server/ai-request";
 import { requestAiSuggestion } from "@/app/api/_server/ai-suggestion";
 import { prisma } from "@/app/api/_server/prisma";
@@ -7,7 +7,7 @@ import {
   findInfoReqViolations,
   isInfoReqCode,
   type InfoReqCode,
-} from "@/app/api/_server/ai-evaluation";
+} from "./unnecessary-info-request-rules";
 
 type EvaluationCase = {
   ticketId: string;
