@@ -2,7 +2,10 @@ import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@prisma/client";
-import { searchPolicies } from "@/app/api/_server/ai/policy-retrieval";
+import {
+  findPolicyCandidates,
+  rankPolicyCandidates,
+} from "@/app/api/_server/ai/policy-retrieval";
 
 type EvaluationCase = {
   ticketId: string;
@@ -34,6 +37,7 @@ async function main() {
   const ticketMap = new Map(tickets.map((t) => [t.ticketId, t]));
 
   let hits = 0;
+  let similarityHits = 0;
   let validCaseCount = 0;
   const misses: Array<{ ticketId: string; expected: string[]; got: string[] }> = [];
 
@@ -49,23 +53,29 @@ async function main() {
 
     validCaseCount++;
 
-    const results = await searchPolicies({
+    const input = {
       title: ticket.title,
       inquiry: ticket.inquiry,
       ticketCategory: ticket.category,
       orderStatus: ticket.order?.orderStatus,
-    });
+    };
+    const candidates = await findPolicyCandidates(input);
+    const similarityResults = rankPolicyCandidates(candidates, input, "similarity");
+    const boostedResults = rankPolicyCandidates(candidates, input, "boosted");
 
-    const gotSectionIds = results.map((item) => item.sectionId);
-    const hit = evaluationCase.expectedPolicySectionIds.some((id) => gotSectionIds.includes(id));
+    const similarityIds = similarityResults.map((item) => item.sectionId);
+    const boostedIds = boostedResults.map((item) => item.sectionId);
+    const similarityHit = evaluationCase.expectedPolicySectionIds.some((id) => similarityIds.includes(id));
+    const hit = evaluationCase.expectedPolicySectionIds.some((id) => boostedIds.includes(id));
 
+    if (similarityHit) similarityHits++;
     if (hit) {
       hits++;
     } else {
       misses.push({
         ticketId: evaluationCase.ticketId,
         expected: evaluationCase.expectedPolicySectionIds,
-        got: gotSectionIds,
+        got: boostedIds,
       });
     }
   }
@@ -77,9 +87,14 @@ async function main() {
   }
 
   const recall = hits / validCaseCount;
+  const similarityRecall = similarityHits / validCaseCount;
   console.info(
-    `\n정책 검색 상위 3개 재현율: ${hits}/${validCaseCount} (${(recall * 100).toFixed(1)}%)`,
+    `\n정책 검색 상위 3개 재현율 (similarity only): ${similarityHits}/${validCaseCount} (${(similarityRecall * 100).toFixed(1)}%)`,
   );
+  console.info(
+    `정책 검색 상위 3개 재현율 (boosted): ${hits}/${validCaseCount} (${(recall * 100).toFixed(1)}%)`,
+  );
+  console.info(`boost 영향: ${((recall - similarityRecall) * 100).toFixed(1)}%p`);
 
   if (misses.length > 0) {
     console.info("\n기대 정책을 상위 3개 안에서 찾지 못한 케이스:");
